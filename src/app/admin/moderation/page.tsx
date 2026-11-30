@@ -683,11 +683,12 @@ const ProductRow = ({
 const ModerationPage = () => {
   const [filter, setFilter] = useState<ModerationFilter>("ALL");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [detailId, setDetailId] = useState<number | null>(null);
   const [rejectTargetId, setRejectTargetId] = useState<number | null>(null);
   const [actingId, setActingId] = useState<number | null>(null);
 
-  const { data, isLoading, isError, refetch } = useProductsToModerate(filter, page);
+  const { data, isLoading, isError, refetch } = useProductsToModerate(filter, page, pageSize);
   const moderateMutation = useModerateProductMutation();
   const queryClient = useQueryClient();
   const [isRechecking, setIsRechecking] = useState(false);
@@ -774,20 +775,38 @@ const ModerationPage = () => {
         </button>
       </div>
 
-      {/* Filter tabs */}
-      <div className="flex gap-1 rounded-lg border bg-white p-1 shadow-sm w-fit">
-        {FILTERS.map((f) => (
-          <button
-            key={f.value}
-            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
-              filter === f.value ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100"
-            }`}
-            type="button"
-            onClick={() => handleFilterChange(f.value)}
+      {/* Filter tabs + page size */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1 rounded-lg border bg-white p-1 shadow-sm w-fit">
+          {FILTERS.map((f) => (
+            <button
+              key={f.value}
+              className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+                filter === f.value ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100"
+              }`}
+              type="button"
+              onClick={() => handleFilterChange(f.value)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 text-sm text-gray-600">
+          <span>Показывать по:</span>
+          <select
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
+            className="rounded-lg border bg-white px-2.5 py-1.5 text-sm font-medium text-gray-800 shadow-sm"
           >
-            {f.label}
-          </button>
-        ))}
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+          </select>
+        </div>
       </div>
 
       {/* Content */}
@@ -825,23 +844,47 @@ const ModerationPage = () => {
 
       {/* Pagination */}
       {data && data.pages > 1 && (
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
           <button
-            className="flex h-8 w-8 items-center justify-center rounded-full border bg-white shadow-sm disabled:opacity-40"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border bg-white shadow-sm disabled:opacity-40 hover:bg-gray-50"
             disabled={page === 1}
             type="button"
-            onClick={() => setPage((p) => p - 1)}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="text-sm text-gray-600">
-            Страница {data.page} из {data.pages}
-          </span>
+          {Array.from({ length: data.pages }, (_, i) => i + 1)
+            .filter((p) => p === 1 || p === data.pages || Math.abs(p - page) <= 2)
+            .reduce<(number | "ellipsis")[]>((acc, p, idx, arr) => {
+              if (idx > 0 && p - arr[idx - 1] > 1) acc.push("ellipsis");
+              acc.push(p);
+              return acc;
+            }, [])
+            .map((item, idx) =>
+              item === "ellipsis" ? (
+                <span key={`e-${idx}`} className="px-1.5 text-sm text-gray-400">
+                  ...
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setPage(item)}
+                  className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-sm font-medium shadow-sm transition ${
+                    page === item
+                      ? "border-gray-900 bg-gray-900 text-white"
+                      : "bg-white text-gray-700 hover:bg-gray-50"
+                  }`}
+                >
+                  {item}
+                </button>
+              ),
+            )}
           <button
-            className="flex h-8 w-8 items-center justify-center rounded-full border bg-white shadow-sm disabled:opacity-40"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border bg-white shadow-sm disabled:opacity-40 hover:bg-gray-50"
             disabled={page === data.pages}
             type="button"
-            onClick={() => setPage((p) => p + 1)}
+            onClick={() => setPage((p) => Math.min(data.pages, p + 1))}
           >
             <ChevronRight className="h-4 w-4" />
           </button>

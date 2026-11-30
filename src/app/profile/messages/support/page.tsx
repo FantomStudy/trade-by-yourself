@@ -250,7 +250,7 @@ const SupportChatPage = () => {
           <div className="flex-1">
             <h2 className="font-semibold">{SUPPORT_CENTER_NAME}</h2>
             <p className="text-xs text-gray-500">
-              Ответы приходят от единого центра, не от личного профиля сотрудника
+              Поддержка и системные уведомления
             </p>
           </div>
         </div>

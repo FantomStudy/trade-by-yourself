@@ -40,7 +40,7 @@ function SupportPreviewCard({
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold truncate">{SUPPORT_CENTER_NAME}</h3>
-          <p className="text-sm text-purple-600 truncate">Единый центр обращений — не личная переписка</p>
+          <p className="text-sm text-purple-600 truncate">Поддержка и системные уведомления</p>
         </div>
       </div>
       <div className="flex items-start gap-2 min-w-0">
