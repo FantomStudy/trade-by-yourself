@@ -270,6 +270,7 @@ const ProductDetailDialog = ({
                           fill
                           sizes="272px"
                           src={activeImage!}
+                          unoptimized
                           onClick={() => { setLightboxInitialIndex(currentImageIndex); setLightboxOpen(true); }}
                         />
 
@@ -331,6 +332,7 @@ const ProductDetailDialog = ({
                                 fill
                                 sizes="84px"
                                 src={src}
+                                unoptimized
                               />
                             </div>
                           ))}
@@ -567,14 +569,14 @@ const ProductRow = ({
   onReject: (id: number) => void;
   isActing: boolean;
 }) => {
-  const thumb = product.images[0];
+  const thumb = product.images?.[0];
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border bg-white p-4 shadow-sm sm:flex-row sm:items-start">
       {/* Thumbnail */}
       <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border bg-gray-100">
         {thumb ? (
-          <Image alt={product.name} className="object-cover" fill sizes="80px" src={thumb} />
+          <Image alt={product.name} className="object-cover" fill sizes="80px" src={thumb} unoptimized />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
             Нет фото
