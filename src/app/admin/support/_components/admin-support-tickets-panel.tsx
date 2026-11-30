@@ -13,6 +13,7 @@ import {
   Typography,
 } from "@/components/ui";
 import { Button } from "@/components/ui/Button";
+import { Lightbox } from "@/components/ui/Lightbox";
 import {
   findAllUsers,
   getAllSupportTickets,
@@ -53,6 +54,7 @@ export function AdminSupportTicketsPanel() {
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [activeImage, setActiveImage] = useState<string | null>(null);
 
   // Состояние диалога создания нового чата
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
@@ -480,18 +482,18 @@ export function AdminSupportTicketsPanel() {
                             {fromStaff ? SUPPORT_CENTER_NAME : (msg.author?.fullName || "Пользователь")}
                           </p>
                           {isImg ? (
-                            <a
-                              href={msg.text}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block max-w-xs overflow-hidden rounded-lg my-1"
+                            <button
+                              type="button"
+                              onClick={() => setActiveImage(msg.text)}
+                              className="block max-w-xs overflow-hidden rounded-lg my-1 cursor-pointer transition-transform hover:opacity-95 text-left p-0 border-0 bg-transparent"
+                              title="Нажмите, чтобы открыть фото"
                             >
                               <img
                                 src={msg.text}
                                 alt="Вложение"
                                 className="max-h-60 rounded-lg object-contain bg-black/5"
                               />
-                            </a>
+                            </button>
                           ) : (
                             <p className={styles.messageContent}>{fixMojibake(msg.text)}</p>
                           )}
@@ -717,6 +719,10 @@ export function AdminSupportTicketsPanel() {
           )}
         </DialogContent>
       </Dialog>
+
+      {activeImage && (
+        <Lightbox image={activeImage} onClose={() => setActiveImage(null)} />
+      )}
     </div>
   );
 }
