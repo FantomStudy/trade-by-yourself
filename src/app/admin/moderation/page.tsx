@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api/instance";
+import { api, API_BASE_URL } from "@/lib/api/instance";
 
 import {
   useModerateProductMutation,
@@ -569,14 +569,19 @@ const ProductRow = ({
   onReject: (id: number) => void;
   isActing: boolean;
 }) => {
-  const thumb = product.images?.[0];
+  const rawThumb = product.images?.[0];
+  const thumb = rawThumb
+    ? rawThumb.startsWith("/admin/")
+      ? `${API_BASE_URL}${rawThumb}`
+      : rawThumb
+    : undefined;
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border bg-white p-4 shadow-sm sm:flex-row sm:items-start">
       {/* Thumbnail */}
       <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border bg-gray-100">
         {thumb ? (
-          <Image alt={product.name} className="object-cover" fill sizes="80px" src={thumb} unoptimized />
+          <img alt={product.name} className="h-full w-full object-cover" loading="lazy" src={thumb} />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
             Нет фото
