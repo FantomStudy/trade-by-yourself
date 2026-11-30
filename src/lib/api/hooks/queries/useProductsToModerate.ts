@@ -8,5 +8,6 @@ export const useProductsToModerate = (filter: ModerationFilter = "ALL", page: nu
   return useQuery({
     queryKey: ["productsToModerate", filter, page],
     queryFn: () => getProductsToModerate(filter, page),
+    retry: 1,
   });
 };

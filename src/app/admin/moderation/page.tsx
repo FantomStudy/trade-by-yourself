@@ -682,7 +682,7 @@ const ModerationPage = () => {
   const [rejectTargetId, setRejectTargetId] = useState<number | null>(null);
   const [actingId, setActingId] = useState<number | null>(null);
 
-  const { data, isLoading } = useProductsToModerate(filter, page);
+  const { data, isLoading, isError, refetch } = useProductsToModerate(filter, page);
   const moderateMutation = useModerateProductMutation();
   const queryClient = useQueryClient();
   const [isRechecking, setIsRechecking] = useState(false);
@@ -789,6 +789,13 @@ const ModerationPage = () => {
       {isLoading ? (
         <div className="flex items-center justify-center rounded-lg bg-white p-16 shadow-sm">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-blue-500" />
+        </div>
+      ) : isError ? (
+        <div className="rounded-lg bg-white p-12 text-center shadow-sm space-y-3">
+          <Typography className="text-red-600 font-medium">Не удалось загрузить товары на модерации</Typography>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            Повторить
+          </Button>
         </div>
       ) : !data?.items.length ? (
         <div className="rounded-lg bg-white p-16 text-center shadow-sm">
