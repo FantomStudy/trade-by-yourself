@@ -210,9 +210,14 @@ const ProductDetailDialog = ({
     setLightboxOpen(false);
   }, [product?.id]);
 
-  const imageCount = product?.images.length ?? 0;
+  const resolveImage = useCallback((url?: string | null) => {
+    if (!url) return "";
+    return url.startsWith("/admin/") ? `${API_BASE_URL}${url}` : url;
+  }, []);
+  const images = (product?.images ?? []).map(resolveImage);
+  const imageCount = images.length;
   const hasManyImages = imageCount > 1;
-  const activeImage = imageCount > 0 ? product?.images[currentImageIndex] : null;
+  const activeImage = imageCount > 0 ? images[currentImageIndex] : null;
 
   const showPrevImage = useCallback(() => {
     if (!product || imageCount <= 1) return;
@@ -310,7 +315,7 @@ const ProductDetailDialog = ({
                       </div>
                       {hasManyImages && (
                         <div className="grid grid-cols-3 gap-2">
-                          {product.images.map((src, i) => (
+                          {images.map((src, i) => (
                             <div
                               key={i}
                               className={`relative aspect-square cursor-pointer overflow-hidden rounded-lg border bg-white transition ${
@@ -489,7 +494,7 @@ const ProductDetailDialog = ({
 
       {lightboxOpen && product && imageCount > 0 && (
         <Lightbox
-          images={product.images}
+          images={images}
           initialIndex={lightboxInitialIndex}
           alt={product.name}
           onClose={() => setLightboxOpen(false)}
