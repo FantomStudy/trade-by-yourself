@@ -465,7 +465,10 @@ export function AdminSupportTicketsPanel() {
               <div ref={messagesContainerRef} className={`${styles.messagesContainer} min-h-0 flex-1 overflow-y-auto`}>
                 <div className={styles.messagesList}>
                   {messages.map((msg) => {
-                    const fromStaff = isSupportStaff(msg.author?.role?.name);
+                    const activeTicket = tickets.find((t) => t.id === selectedId);
+                    const fromStaff =
+                      isSupportStaff(msg.author?.role?.name) ||
+                      Boolean(activeTicket && msg.authorId !== activeTicket.userId);
                     const isImg = isImageMessage(msg.text);
                     return (
                       <div
@@ -473,7 +476,9 @@ export function AdminSupportTicketsPanel() {
                         className={`${styles.messageWrapper} ${fromStaff ? styles.myMessage : styles.theirMessage}`}
                       >
                         <div className={styles.message}>
-                          <p className="text-xs text-gray-500">{msg.author?.fullName}</p>
+                          <p className={`text-xs ${fromStaff ? "text-white/80" : "text-gray-500"}`}>
+                            {fromStaff ? SUPPORT_CENTER_NAME : (msg.author?.fullName || "Пользователь")}
+                          </p>
                           {isImg ? (
                             <a
                               href={msg.text}
