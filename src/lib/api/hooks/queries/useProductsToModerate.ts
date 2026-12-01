@@ -1,6 +1,6 @@
 import type { ModerationFilter } from "@/types";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { getProductsToModerate } from "@/api/requests";
 
@@ -12,6 +12,9 @@ export const useProductsToModerate = (
   return useQuery({
     queryKey: ["productsToModerate", filter, page, limit],
     queryFn: () => getProductsToModerate(filter, page, limit),
+    placeholderData: keepPreviousData,
+    staleTime: 15_000,
+    refetchOnWindowFocus: false,
     retry: 1,
   });
 };

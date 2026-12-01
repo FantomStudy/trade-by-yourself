@@ -81,21 +81,27 @@ export const AdminSidebar = () => {
   const { data: supportTicketsData } = useQuery({
     queryKey: ["admin-sidebar-support"],
     queryFn: getAllSupportTickets,
-    refetchInterval: 10000,
+    staleTime: 15_000,
+    refetchInterval: 20_000,
+    refetchOnWindowFocus: false,
   });
 
   const { data: dealsData } = useQuery({
     queryKey: ["admin-sidebar-deals"],
     queryFn: getAdminDeals,
-    refetchInterval: 15000,
+    staleTime: 20_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: false,
   });
 
-  const { data: productsData } = useProductsToModerate("MANUAL", 1);
+  const { data: productsData } = useProductsToModerate("MANUAL", 1, 1);
 
   const { data: bannersData } = useQuery({
     queryKey: ["admin-sidebar-banners"],
     queryFn: () => api<any[]>("/banner/all-banners-to-moderate"),
-    refetchInterval: 20000,
+    staleTime: 20_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: false,
   });
 
   const supportCount = (supportTicketsData?.tickets ?? []).filter(
@@ -134,6 +140,7 @@ export const AdminSidebar = () => {
               <Link
                 href={item.href as any}
                 key={item.href}
+                prefetch={false}
                 className={`${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
                 onClick={close}
               >
