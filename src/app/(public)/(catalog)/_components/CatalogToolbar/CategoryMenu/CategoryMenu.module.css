@@ -1,3 +1,189 @@
+.desktopWrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.mobileWrapper {
+  display: none;
+}
+
+.megaMenuOuter {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding-top: 8px;
+  z-index: 60;
+}
+
+.megaMenu {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  width: min(920px, calc(100vw - 32px));
+  max-height: min(72vh, 540px);
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  animation: megaMenuIn 120ms ease-out;
+}
+
+@keyframes megaMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.megaCategories {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  background: #f8fafc;
+  border-right: 1px solid rgba(15, 23, 42, 0.07);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.megaCategoryLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  text-decoration: none;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.megaCategoryLink:hover,
+.megaCategoryLinkActive {
+  background: #e0edff;
+  color: #1d4ed8;
+}
+
+.megaCategoryName {
+  line-height: 1.3;
+}
+
+.megaCategoryArrow {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.megaSubcategories {
+  padding: 18px 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.megaSubHeader {
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.megaSubTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  text-decoration: none;
+  transition: color 100ms ease;
+}
+
+.megaSubTitle:hover {
+  color: #2563eb;
+}
+
+.megaSubTitleArrow {
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+}
+
+.megaSubGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 16px 20px;
+  align-content: start;
+}
+
+.megaSubGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.megaSubGroupTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  text-decoration: none;
+  line-height: 1.3;
+  transition: color 100ms ease;
+}
+
+.megaSubGroupTitle:hover {
+  color: #2563eb;
+}
+
+.megaTypesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.megaTypeLink {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #475569;
+  text-decoration: none;
+  transition: color 100ms ease;
+}
+
+.megaTypeLink:hover {
+  color: #2563eb;
+}
+
+.megaEmpty {
+  font-size: 14px;
+  color: #64748b;
+}
+
+@media (max-width: 1024px) {
+  .megaMenu {
+    grid-template-columns: 220px 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .desktopWrapper {
+    display: none;
+  }
+
+  .mobileWrapper {
+    display: block;
+  }
+}
+
+/* Mobile Sheet tree */
 .tree {
   display: flex;
   flex-direction: column;
