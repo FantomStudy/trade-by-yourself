@@ -16,6 +16,7 @@ export const BANNER_PLACE_LABELS: Record<string, string> = {
   PROFILE: "Профиль",
   CHATS: "Чаты",
   FAVORITES: "Избранное",
+  SIDEBAR: "Под левым сайдбаром",
 };
 
 export const BannerPreviewMockup: React.FC<BannerPreviewMockupProps> = ({
@@ -282,6 +283,42 @@ export const BannerPreviewMockup: React.FC<BannerPreviewMockupProps> = ({
                 <span>Хирургический отсасыватель</span>
                 <span className="font-bold text-gray-900">19 200 ₽</span>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 5. Мокап для САЙДБАРА (SIDEBAR) */}
+      {place === "SIDEBAR" && (
+        <div className="space-y-2">
+          <p className="text-xs text-gray-500">
+            Квадратный рекламный блок под навигационным меню в левом сайдбаре личного кабинета:
+          </p>
+          <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50/70 p-3 sm:flex-row">
+            <div className="w-full space-y-2 sm:w-44">
+              <div className="space-y-1 rounded-lg border border-gray-200 bg-white p-2 text-[10px] text-gray-500">
+                <div className="rounded bg-blue-50 px-2 py-1 font-medium text-blue-700">Мои объявления</div>
+                <div className="px-2 py-1">Заказы</div>
+                <div className="px-2 py-1">Сообщения</div>
+              </div>
+              <div className="relative overflow-hidden rounded-xl border-2 border-purple-500 bg-white p-2 shadow-md">
+                <div className="absolute top-2 left-2 z-10 flex items-center gap-1 rounded bg-purple-600/90 px-1.5 py-0.5 text-[9px] font-semibold text-white">
+                  <Sparkles className="h-2.5 w-2.5" /> Реклама
+                </div>
+                <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-purple-100 to-indigo-100">
+                  {imageUrl ? (
+                    <Image fill alt={title} className="object-cover" src={imageUrl} />
+                  ) : (
+                    <div className="p-2 text-center">
+                      <p className="text-xs font-bold text-purple-800">{title}</p>
+                      <p className="text-[10px] text-purple-500">300×300 px</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="flex-1 rounded-lg border border-gray-200 bg-white p-3 text-xs text-gray-400">
+              Основная область личного кабинета
             </div>
           </div>
         </div>

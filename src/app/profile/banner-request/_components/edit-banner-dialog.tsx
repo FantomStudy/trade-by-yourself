@@ -16,6 +16,8 @@ export interface UserBannerItem {
   photoUrl?: string;
   navigateToUrl?: string;
   moderateState?: "MODERATE" | "APPROVED" | "DENIDED" | string;
+  isPaid?: boolean;
+  expiresAt?: string;
   totalViews?: number;
   createdAt: string;
 }
@@ -51,6 +53,12 @@ const bannerPlaces = [
     name: "Избранное",
     size: "1280×200",
     price: 1000,
+  },
+  {
+    id: "SIDEBAR",
+    name: "Под левым сайдбаром",
+    size: "300×300",
+    price: 600,
   },
 ];
 

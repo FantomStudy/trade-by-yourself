@@ -2,6 +2,7 @@
 
 import { Check, CheckCircle2, Clock, ExternalLink, X, XCircle } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -12,8 +13,18 @@ import { Button } from "@/components/ui/Button";
 interface BannerModerateUser {
   id: number;
   fullName: string;
+  email?: string;
+  phoneNumber?: string | null;
   photo?: string | null;
 }
+
+const PLACE_LABELS: Record<string, string> = {
+  PRODUCT_FEED: "Лента товаров (320×400)",
+  PROFILE: "Профиль (660×400)",
+  CHATS: "Чаты (1280×400)",
+  FAVORITES: "Избранное (1280×200)",
+  SIDEBAR: "Под левым сайдбаром (300×300)",
+};
 
 interface BannerModerateItem {
   id: number;
@@ -115,7 +126,7 @@ export const BannerModerationList = () => {
               <div>
                 <h4 className="text-base font-bold text-gray-900">{item.name}</h4>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Место: <span className="font-medium text-gray-700">{item.place}</span>
+                  Место: <span className="font-medium text-gray-700">{PLACE_LABELS[item.place] || item.place}</span>
                 </p>
                 {item.navigateToUrl && (
                   <a
@@ -130,9 +141,25 @@ export const BannerModerationList = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between rounded bg-gray-50 p-2 text-xs text-gray-600">
-                <span>Автор: <strong>{item.user.fullName || `ID ${item.user.id}`}</strong></span>
-                <span>{new Date(item.createdAt).toLocaleString("ru-RU")}</span>
+              <div className="flex flex-col gap-1 rounded bg-gray-50 p-2 text-xs text-gray-600">
+                <div className="flex items-center justify-between">
+                  <span>
+                    Рекламодатель:{" "}
+                    <Link
+                      href={`/seller/${item.user.id}`}
+                      target="_blank"
+                      className="font-semibold text-blue-600 hover:underline"
+                    >
+                      {item.user.fullName || `ID ${item.user.id}`}
+                    </Link>
+                  </span>
+                  <span>{new Date(item.createdAt).toLocaleString("ru-RU")}</span>
+                </div>
+                {(item.user.email || item.user.phoneNumber) && (
+                  <div className="text-[11px] text-gray-500">
+                    {[item.user.email, item.user.phoneNumber].filter(Boolean).join(" • ")}
+                  </div>
+                )}
               </div>
             </div>
 

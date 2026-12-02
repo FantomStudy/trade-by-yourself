@@ -2,6 +2,7 @@
 
 import { CheckCircle2, ChevronLeft, ChevronRight, Clock, ExternalLink, History, XCircle } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +14,8 @@ import { Typography } from "@/components/ui";
 interface BannerHistoryUser {
   id: number;
   fullName: string;
+  email?: string;
+  phoneNumber?: string | null;
   photo?: string | null;
 }
 
@@ -23,6 +26,7 @@ interface BannerHistoryItem {
   place: string;
   navigateToUrl: string;
   moderateState: "APPROVED" | "DENIDED" | "MODERATE";
+  expiresAt?: string;
   createdAt: string;
   updatedAt: string;
   user: BannerHistoryUser;
@@ -66,6 +70,13 @@ const BANNER_CONFIGS: BannerPlaceConfig[] = [
     height: 200,
     cardWidth: 460,
     description: "Баннер под хедером на главной странице",
+  },
+  {
+    place: "SIDEBAR",
+    width: 300,
+    height: 300,
+    cardWidth: 280,
+    description: "Под левым сайдбаром в профиле",
   },
 ];
 
@@ -260,12 +271,30 @@ export const BannerHistoryList = () => {
 
                           <h4 className="font-semibold text-gray-900 line-clamp-1">{item.name}</h4>
                           <p className="mt-1 text-xs text-gray-500">
-                            Автор: <span className="font-medium text-gray-700">{item.user.fullName}</span> (ID: {item.user.id})
+                            Рекламодатель:{" "}
+                            <Link
+                              href={`/seller/${item.user.id}`}
+                              target="_blank"
+                              className="font-medium text-blue-600 hover:underline"
+                            >
+                              {item.user.fullName || `ID ${item.user.id}`}
+                            </Link>{" "}
+                            (ID: {item.user.id})
                           </p>
+                          {(item.user.email || item.user.phoneNumber) && (
+                            <p className="text-xs text-gray-500 truncate">
+                              {[item.user.email, item.user.phoneNumber].filter(Boolean).join(" • ")}
+                            </p>
+                          )}
                           <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             Создан: {new Date(item.createdAt).toLocaleString("ru-RU")}
                           </p>
+                          {item.expiresAt && (
+                            <p className="text-xs text-gray-500 mt-0.5">
+                              Действует до: {new Date(item.expiresAt).toLocaleDateString("ru-RU")}
+                            </p>
+                          )}
                           <a
                             href={item.navigateToUrl}
                             target="_blank"

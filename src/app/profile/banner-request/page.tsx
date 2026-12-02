@@ -71,6 +71,12 @@ const BannerRequestPage = () => {
       size: "1280×200",
       price: 1000,
     },
+    {
+      id: "SIDEBAR",
+      name: "Под левым сайдбаром",
+      size: "300×300",
+      price: 600,
+    },
   ];
 
   const loadMyBanners = async () => {

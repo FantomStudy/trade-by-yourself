@@ -4,12 +4,14 @@ import { Gift, ShieldCheck, StarIcon, WalletIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useIsAdmin, useUserInfo } from "@/api/hooks";
 import { Typography } from "@/components/ui";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
+import { getBanners, trackBannerView } from "@/lib/api/banners";
+import type { Banner } from "@/lib/api/banners/types";
 import { useAuth } from "@/lib/contexts";
 
 import { LINKS } from "./constants";
@@ -21,6 +23,26 @@ export const Sidebar = () => {
   const { data: adminCheck } = useIsAdmin();
   const pathname = usePathname();
   const [shareLabel, setShareLabel] = useState("Поделиться профилем");
+  const [sidebarBanner, setSidebarBanner] = useState<Banner | null>(null);
+  const trackedBannerIdRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getBanners({ place: "SIDEBAR" }).then((list) => {
+      if (!active || list.length === 0) return;
+      const picked = list[Math.floor(Math.random() * list.length)];
+      setSidebarBanner(picked);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarBanner || trackedBannerIdRef.current === sidebarBanner.id) return;
+    trackedBannerIdRef.current = sidebarBanner.id;
+    trackBannerView(sidebarBanner.id).catch(() => {});
+  }, [sidebarBanner]);
 
   const getProfileTypeLabel = (type?: string | null) => {
     if (!type) return "Физическое лицо";
@@ -139,18 +161,42 @@ export const Sidebar = () => {
       </nav>
 
       <div className={styles.adBanner}>
-        <div className={styles.adBannerWrapper}>
-          <Image
-            src="/ad-banner-megafon.png"
-            alt="Реклама"
-            width={300}
-            height={300}
-            className={styles.adBannerImage}
-          />
-          <div className={styles.adBadge}>
-            <span className={styles.adBadgeText}>Реклама</span>
+        {sidebarBanner ? (
+          <a
+            href={sidebarBanner.navigateToUrl || "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              trackBannerView(sidebarBanner.id).catch(() => {});
+            }}
+            className={styles.adBannerWrapper}
+          >
+            <Image
+              src={sidebarBanner.photoUrl}
+              alt={sidebarBanner.name || "Реклама"}
+              width={300}
+              height={300}
+              className={styles.adBannerImage}
+              unoptimized
+            />
+            <div className={styles.adBadge}>
+              <span className={styles.adBadgeText}>Реклама</span>
+            </div>
+          </a>
+        ) : (
+          <div className={styles.adBannerWrapper}>
+            <Image
+              src="/ad-banner-megafon.png"
+              alt="Реклама"
+              width={300}
+              height={300}
+              className={styles.adBannerImage}
+            />
+            <div className={styles.adBadge}>
+              <span className={styles.adBadgeText}>Реклама</span>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

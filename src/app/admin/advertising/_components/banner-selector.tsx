@@ -4,6 +4,7 @@ import type { Banner, BannerPlace } from "@/api/types/banner";
 
 import { ChevronLeft, ChevronRight, ImagePlus, Trash2, Upload } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -47,6 +48,13 @@ const BANNER_CONFIGS: BannerConfig[] = [
     height: 200,
     description: "Баннер под хедером на главной странице",
     cardWidth: 460,
+  },
+  {
+    place: "SIDEBAR",
+    width: 300,
+    height: 300,
+    description: "Под левым сайдбаром в профиле",
+    cardWidth: 280,
   },
 ];
 
@@ -418,6 +426,31 @@ export const BannerSelector = () => {
                             placeholder="https://example.com"
                           />
                         </div>
+                        {!isNew && item.banner && (
+                          <div className="mt-2 rounded-md border border-gray-100 bg-gray-50 p-2 text-[11px] text-gray-600 space-y-0.5">
+                            <div>
+                              Рекламодатель:{" "}
+                              <Link
+                                href={`/seller/${item.banner.user?.id || item.banner.userId}`}
+                                target="_blank"
+                                className="font-medium text-blue-600 hover:underline"
+                              >
+                                {item.banner.user?.fullName || `ID ${item.banner.userId}`}
+                              </Link>
+                            </div>
+                            {item.banner.user?.email && (
+                              <div className="truncate text-gray-500">{item.banner.user.email}</div>
+                            )}
+                            {item.banner.user?.phoneNumber && (
+                              <div className="text-gray-500">{item.banner.user.phoneNumber}</div>
+                            )}
+                            {item.banner.expiresAt && (
+                              <div className="text-gray-500">
+                                До: {new Date(item.banner.expiresAt).toLocaleDateString("ru-RU")}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       {/* Кнопки действий */}

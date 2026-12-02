@@ -1,4 +1,12 @@
-export type BannerPlace = "PRODUCT_FEED" | "PROFILE" | "FAVORITES" | "CHATS";
+export type BannerPlace = "PRODUCT_FEED" | "PROFILE" | "FAVORITES" | "CHATS" | "SIDEBAR";
+
+export interface BannerAuthor {
+  id: number;
+  fullName: string;
+  email?: string;
+  phoneNumber?: string | null;
+  photo?: string | null;
+}
 
 export interface Banner {
   id: number;
@@ -7,8 +15,10 @@ export interface Banner {
   place: BannerPlace;
   navigateToUrl: string;
   userId: number;
+  expiresAt?: string;
   createdAt: string;
   updatedAt: string;
+  user?: BannerAuthor;
 }
 
 export interface BannerContent {

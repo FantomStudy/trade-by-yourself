@@ -11,6 +11,7 @@ const placeLabelMap: Record<string, string> = {
   PROFILE: "Профиль",
   CHATS: "Чаты",
   FAVORITES: "Избранное",
+  SIDEBAR: "Под левым сайдбаром",
 };
 
 const BannerStatsPage = () => {
