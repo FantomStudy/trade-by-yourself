@@ -157,12 +157,19 @@ const BannerRequestPage = () => {
       return;
     }
 
+    const parsedDays = Math.floor(Number(days));
+    if (!Number.isFinite(parsedDays) || parsedDays < 1) {
+      toast.error("Укажите количество дней размещения (минимум 1)");
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       const formData = new FormData();
       formData.append("name", bannerName.trim());
       formData.append("navigateToUrl", targetUrl.trim());
       formData.append("place", bannerPlace);
+      formData.append("days", String(parsedDays));
       formData.append("image", file);
 
       await api("/banner", {
