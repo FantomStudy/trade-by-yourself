@@ -329,7 +329,7 @@ const ChatPage = () => {
           return (
             <div key={msg.id} className={`flex ${isCurrentUser ? "justify-end" : "justify-start"}`}>
               <div
-                className={`flex max-w-[70%] flex-col gap-1 ${isCurrentUser ? "items-end" : "items-start"}`}
+                className={`flex min-w-0 max-w-[70%] flex-col gap-1 ${isCurrentUser ? "items-end" : "items-start"}`}
               >
                 {/* Аватар и имя отправителя для чужих сообщений */}
                 {!isCurrentUser && (
@@ -365,7 +365,7 @@ const ChatPage = () => {
 
                 {/* Сообщение */}
                 <div
-                  className={`rounded-2xl px-4 py-3 ${
+                  className={`max-w-full min-w-0 rounded-2xl px-4 py-3 ${
                     isCurrentUser ? "bg-blue-400 text-white" : "bg-white text-gray-800"
                   }`}
                 >
@@ -380,7 +380,7 @@ const ChatPage = () => {
                       <img src={messageText} alt="Вложение" className="max-h-60 rounded-lg object-contain" />
                     </button>
                   ) : (
-                    <p className="text-sm whitespace-pre-line">{messageText}</p>
+                    <p className="text-sm whitespace-pre-line break-words [overflow-wrap:anywhere]">{messageText}</p>
                   )}
                 </div>
 

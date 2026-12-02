@@ -22,12 +22,19 @@ export interface Banner {
 }
 
 export interface BannerStats {
-  bannerId: number;
-  bannerName: string;
-  place: BannerPlace;
+  id?: number;
+  bannerId?: number;
+  name?: string;
+  bannerName?: string;
+  photoUrl?: string;
+  navigateToUrl?: string;
+  moderateState?: string;
+  expiresAt?: string;
+  createdAt?: string;
+  place: BannerPlace | string;
   totalViews: number;
-  uniqueViews: number;
-  viewsByDate: Array<{
+  uniqueViews?: number;
+  viewsByDate?: Array<{
     date: string;
     views: number;
   }>;

@@ -106,22 +106,62 @@ const BannerStatsPage = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {stats.map((bannerStat) => (
+            {stats.map((bannerStat, index) => {
+              const id = bannerStat.id ?? bannerStat.bannerId ?? index;
+              const title = bannerStat.name || bannerStat.bannerName || `Баннер #${id}`;
+              const statusLabel =
+                bannerStat.moderateState === "APPROVED"
+                  ? "Одобрен"
+                  : bannerStat.moderateState === "DENIDED"
+                    ? "Отклонён"
+                    : bannerStat.moderateState === "MODERATE"
+                      ? "На модерации"
+                      : null;
+              const statusClass =
+                bannerStat.moderateState === "APPROVED"
+                  ? "bg-emerald-100 text-emerald-700"
+                  : bannerStat.moderateState === "DENIDED"
+                    ? "bg-red-100 text-red-700"
+                    : "bg-amber-100 text-amber-800";
+
+              return (
               <div
-                key={bannerStat.bannerId}
+                key={id}
                 className="rounded-lg border border-gray-200 p-4 transition-colors hover:bg-gray-50"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold text-gray-900">{bannerStat.bannerName}</h3>
-                      <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
-                        {placeLabelMap[bannerStat.place] || bannerStat.place}
-                      </span>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    {bannerStat.photoUrl && (
+                      <img
+                        src={bannerStat.photoUrl}
+                        alt={title}
+                        className="h-14 w-20 shrink-0 rounded-md border border-gray-200 bg-gray-100 object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="truncate font-semibold text-gray-900">{title}</h3>
+                        <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
+                          {placeLabelMap[bannerStat.place] || bannerStat.place}
+                        </span>
+                        {statusLabel && (
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClass}`}>
+                            {statusLabel}
+                          </span>
+                        )}
+                      </div>
+                      {bannerStat.navigateToUrl && (
+                        <p className="mt-1 truncate text-xs text-gray-500">{bannerStat.navigateToUrl}</p>
+                      )}
+                      {bannerStat.expiresAt && (
+                        <p className="mt-0.5 text-xs text-gray-400">
+                          Действует до: {new Date(bannerStat.expiresAt).toLocaleDateString("ru-RU")}
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-4 sm:gap-6">
+                  <div className="flex flex-wrap gap-4 sm:gap-6 shrink-0">
                     <div className="flex items-center gap-2">
                       <Eye className="h-4 w-4 text-blue-500" />
                       <div>
@@ -140,7 +180,7 @@ const BannerStatsPage = () => {
                     </p>
                     <div className="flex items-end gap-1 overflow-x-auto">
                       {bannerStat.viewsByDate.slice(-14).map((day) => {
-                        const maxViews = Math.max(...bannerStat.viewsByDate.map((d) => d.views), 1);
+                        const maxViews = Math.max(...(bannerStat.viewsByDate ?? []).map((d) => d.views), 1);
                         const height = (day.views / maxViews) * 60 + 4;
 
                         return (
@@ -165,7 +205,8 @@ const BannerStatsPage = () => {
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
