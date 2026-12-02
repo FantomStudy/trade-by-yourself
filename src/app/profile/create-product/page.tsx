@@ -574,6 +574,7 @@ const CreateProductPage = () => {
         <Input
           required
           id="name"
+          maxLength={200}
           className={`bg-white ${submitAttempted && requiredValidation.name ? styles.invalidField : ""}`}
           name="name"
           value={formData.name}

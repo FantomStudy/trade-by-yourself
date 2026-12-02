@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { MobileTabs } from "@/components/layout/MobileTabs";
 import { Sonner } from "@/components/ui/Sonner";
 import { SupportHelpWidget } from "@/components/support-help-modal";
@@ -28,6 +29,7 @@ const RootLayout = async ({ children }: LayoutProps<"/">) => {
           <Footer />
           <MobileTabs />
           <SupportHelpWidget />
+          <CookieConsentBanner />
           <Sonner />
         </Providers>
       </body>

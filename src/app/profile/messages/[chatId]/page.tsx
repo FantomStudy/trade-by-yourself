@@ -435,6 +435,7 @@ const ChatPage = () => {
           <textarea
             className="flex-1 resize-none rounded-lg bg-gray-50 px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
             value={message}
+            maxLength={2000}
             onChange={handleMessageChange}
             onKeyPress={handleKeyPress}
             placeholder="Сообщение"

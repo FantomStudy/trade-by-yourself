@@ -26,13 +26,14 @@ export const FeedBanner = ({ bannerId, href, src, name, size }: FeedBannerProps)
   return (
     <a
       href={href}
+      onClick={() => void trackBannerView(bannerId)}
       target="_blank"
       rel="noopener noreferrer"
       className={styles.card}
       data-size={size}
     >
       <div className={styles.imageWrapper}>
-        <Image src={src} alt={name} fill />
+        <Image src={src} alt={name} fill unoptimized />
         <BannerBadge className={styles.badge} />
       </div>
       <div className={styles.content}>

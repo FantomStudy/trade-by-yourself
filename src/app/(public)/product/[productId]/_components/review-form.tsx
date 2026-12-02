@@ -149,6 +149,7 @@ export const ReviewForm = ({
           <Typography className="mb-2 text-sm font-medium">Ваш отзыв *</Typography>
           <Textarea
             value={text}
+            maxLength={2000}
             onChange={(e) => setText(e.target.value)}
             placeholder="Расскажите о вашем опыте покупки у этого продавца..."
             rows={4}

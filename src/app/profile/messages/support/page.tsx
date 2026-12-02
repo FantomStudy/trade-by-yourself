@@ -340,6 +340,7 @@ const SupportChatPage = () => {
         <textarea
           className={styles.textarea}
           value={message}
+          maxLength={2000}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Напишите сообщение в поддержку..."
