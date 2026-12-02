@@ -562,7 +562,7 @@ export const SecureDealForm = ({ product }: SecureDealFormProps) => {
         cdekRecipientMode: "pvz",
       });
 
-      toast.success("Безопасная сделка оформлена! Переходим в раздел сделок для оплаты...");
+      toast.success("Заказ оформлен! Переходим в раздел заказов для оплаты...");
       queryClient.invalidateQueries({ queryKey: MY_RESERVATIONS_QUERY_KEY });
       queryClient.invalidateQueries({
         queryKey: PRODUCT_RESERVATION_QUERY_KEY(product.id),
@@ -632,7 +632,7 @@ export const SecureDealForm = ({ product }: SecureDealFormProps) => {
         type="button"
         onClick={handleOpenSecureDeal}
       >
-        Безопасная сделка
+        Оформить заказ
       </Button>
 
       <AuthDialog onOpenChange={setIsAuthOpen} open={isAuthOpen} />
@@ -646,7 +646,7 @@ export const SecureDealForm = ({ product }: SecureDealFormProps) => {
       >
         <DialogContent className={styles.dialogContent}>
           <DialogHeader>
-            <DialogTitle>Оформление безопасной сделки</DialogTitle>
+            <DialogTitle>Оформление заказа</DialogTitle>
             <DialogDescription>
               Оформление заявки СДЭК: получатель и вес посылки. Дальше продавец
               передаст груз в ПВЗ или курьеру, вы получите SMS с кодом при

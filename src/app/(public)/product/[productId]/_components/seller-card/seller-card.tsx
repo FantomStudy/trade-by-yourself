@@ -50,6 +50,10 @@ export const SellerCard = ({ product }: SellerCardProps) => {
   });
 
   const handleShowPhone = () => {
+    if (!currentUser) {
+      toast.info("Войдите в аккаунт, чтобы увидеть номер телефона продавца");
+      return;
+    }
     setShowPhone((prev) => !prev);
   };
 
@@ -147,7 +151,7 @@ export const SellerCard = ({ product }: SellerCardProps) => {
           {!product.seller?.isHidePhone && (
             <Button onClick={handleShowPhone}>
               <Phone className={styles.icon} />
-              {showPhone && product.seller.phoneNumber ? product.seller.phoneNumber : "Показать номер"}
+              {showPhone && currentUser && product.seller.phoneNumber ? product.seller.phoneNumber : "Показать номер"}
             </Button>
           )}
 

@@ -15,6 +15,7 @@ import {
 } from "@/lib/api/requests";
 import type { SupportTicketMessage } from "@/lib/api/requests";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
+import { useAuth } from "@/lib/contexts";
 import { fixMojibake } from "@/lib/fix-mojibake";
 import {
   SUPPORT_CENTER_NAME,
@@ -33,6 +34,7 @@ import styles from "./page.module.css";
 const POLL_INTERVAL_MS = 2000;
 
 const SupportChatPage = () => {
+  const { user } = useAuth();
   const [message, setMessage] = useState("");
   const [ticketId, setTicketId] = useState<number | null>(null);
   const [messages, setMessages] = useState<SupportTicketMessage[]>([]);

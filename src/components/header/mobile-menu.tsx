@@ -61,7 +61,7 @@ const AuthenticatedMenu = ({ user, onClose, onLogout }: AuthenticatedMenuProps) 
 
         <Link href="/profile/deals" className={styles.menuItem} onClick={onClose}>
           <CreditCardIcon size={20} />
-          <span>Безопасные сделки</span>
+          <span>Заказы</span>
         </Link>
 
         <Link href="/profile/reservations" className={styles.menuItem} onClick={onClose}>

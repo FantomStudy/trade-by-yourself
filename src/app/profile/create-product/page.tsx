@@ -4,10 +4,11 @@ import type { Category } from "@/types";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useCreateDraftMutation, useCreateProductMutation, useUserInfo } from "@/api/hooks";
+import { createDraftProduct, deleteProduct, updateProduct } from "@/api/requests";
 import { useAuth } from "@/lib/contexts";
 import { AddressMap, Dialog, DialogContent, DialogHeader, DialogTitle, ImageUpload, Input, Textarea } from "@/components/ui";
 import { Button } from "@/components/ui/Button";
@@ -49,6 +50,167 @@ const CreateProductPage = () => {
     lat: number;
     lng: number;
   } | null>(null);
+  const [autoDraftId, setAutoDraftId] = useState<number | null>(null);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const hydratedRef = useRef(false);
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const serverSyncInFlightRef = useRef(false);
+
+  const storageKey = `torguisam_create_product_draft_${user?.id ?? "guest"}`;
+
+  const clearLocalAutosave = useCallback(() => {
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {}
+  }, [storageKey]);
+
+  // Восстановление черновика из localStorage при возврате/случайном закрытии
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          formData?: typeof formData;
+          fieldValues?: Record<string, string>;
+          coordinates?: { lat: number; lng: number } | null;
+          autoDraftId?: number | null;
+        };
+        if (parsed.formData) {
+          setFormData((prev) => ({ ...prev, ...parsed.formData }));
+        }
+        if (parsed.fieldValues) {
+          setFieldValues(parsed.fieldValues);
+        }
+        if (parsed.coordinates) {
+          setCoordinates(parsed.coordinates);
+        }
+        if (typeof parsed.autoDraftId === "number") {
+          setAutoDraftId(parsed.autoDraftId);
+        }
+        setAutoSaveStatus("saved");
+      }
+    } catch {}
+    hydratedRef.current = true;
+  }, [storageKey]);
+
+  const hasAnyContent = Boolean(
+    formData.name.trim() ||
+      formData.price.trim() ||
+      formData.description.trim() ||
+      formData.address.trim() ||
+      formData.categoryId ||
+      formData.state,
+  );
+
+  // Мгновенный локальный автосейв + отложенный автосейв в черновик на сервер
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+
+    if (!hasAnyContent) {
+      clearLocalAutosave();
+      setAutoSaveStatus("idle");
+      return;
+    }
+
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          formData,
+          fieldValues,
+          coordinates,
+          autoDraftId,
+          updatedAt: Date.now(),
+        }),
+      );
+      setAutoSaveStatus("saved");
+    } catch {}
+
+    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    if (!formData.name.trim() && !formData.description.trim()) return;
+
+    autoSaveTimerRef.current = setTimeout(async () => {
+      if (serverSyncInFlightRef.current) return;
+      serverSyncInFlightRef.current = true;
+      setAutoSaveStatus("saving");
+      try {
+        const parsedPrice = formData.price.trim() ? Number(formData.price) : undefined;
+        const parsedQuantity = formData.quantity.trim() ? Number(formData.quantity) : undefined;
+        const normalizedFieldValues = Object.entries(fieldValues).reduce<Record<string, string>>(
+          (acc, [k, v]) => {
+            const tr = v.trim();
+            if (tr) acc[k] = tr;
+            return acc;
+          },
+          {},
+        );
+        const payload = {
+          ...(formData.name.trim() ? { name: formData.name.trim() } : {}),
+          ...(typeof parsedPrice === "number" && Number.isFinite(parsedPrice) && parsedPrice > 0
+            ? { price: parsedPrice }
+            : {}),
+          ...(typeof parsedQuantity === "number" && Number.isFinite(parsedQuantity) && parsedQuantity > 0
+            ? { quantity: parsedQuantity }
+            : {}),
+          ...(formData.state ? { state: formData.state as "NEW" | "USED" } : {}),
+          ...(formData.categoryId ? { categoryId: Number(formData.categoryId) } : {}),
+          ...(formData.subcategoryId ? { subcategoryId: Number(formData.subcategoryId) } : {}),
+          ...(formData.typeId ? { typeId: Number(formData.typeId) } : {}),
+          ...(formData.description.trim() ? { description: formData.description.trim() } : {}),
+          ...(formData.address.trim() ? { address: formData.address.trim() } : {}),
+          ...(Object.keys(normalizedFieldValues).length > 0
+            ? { fieldValues: normalizedFieldValues }
+            : {}),
+          ...(formData.videoUrl.trim() ? { videoUrl: formData.videoUrl.trim() } : {}),
+          ...(coordinates ? { latitude: coordinates.lat, longitude: coordinates.lng } : {}),
+        };
+
+        if (autoDraftId) {
+          await updateProduct(autoDraftId, payload);
+        } else {
+          const res = (await createDraftProduct(payload)) as { product?: { id?: number } };
+          if (res?.product?.id) {
+            setAutoDraftId(res.product.id);
+          }
+        }
+        setAutoSaveStatus("saved");
+      } catch {
+        // Локальный черновик в любом случае уже сохранён
+      } finally {
+        serverSyncInFlightRef.current = false;
+      }
+    }, 3500);
+
+    return () => {
+      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    };
+  }, [formData, fieldValues, coordinates, autoDraftId, hasAnyContent, storageKey, clearLocalAutosave]);
+
+  const handleResetForm = () => {
+    clearLocalAutosave();
+    if (autoDraftId) {
+      void deleteProduct(autoDraftId).catch(() => {});
+      setAutoDraftId(null);
+    }
+    setFormData({
+      name: "",
+      price: "",
+      quantity: "1",
+      description: "",
+      state: "",
+      address: "",
+      categoryId: "",
+      subcategoryId: "",
+      typeId: "",
+      videoUrl: "",
+    });
+    setFieldValues({});
+    setImages([]);
+    setCoordinates(null);
+    setAutoSaveStatus("idle");
+    toast.info("Форма очищена");
+  };
 
   const createProductMutation = useCreateProductMutation();
   const createDraftMutation = useCreateDraftMutation();
@@ -101,6 +263,13 @@ const CreateProductPage = () => {
           longitude: coordinates.lng,
         }),
       })) as { isDraft?: boolean };
+
+      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+      clearLocalAutosave();
+      if (autoDraftId) {
+        void deleteProduct(autoDraftId).catch(() => {});
+        setAutoDraftId(null);
+      }
 
       if (data?.isDraft) {
         toast.message("Объявление сохранено как черновик — оплата не списана");
@@ -261,6 +430,12 @@ const CreateProductPage = () => {
         },
         {
           onSuccess: () => {
+            if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+            clearLocalAutosave();
+            if (autoDraftId) {
+              void deleteProduct(autoDraftId).catch(() => {});
+              setAutoDraftId(null);
+            }
             toast.success("Черновик сохранён");
           },
           onError: (error: any) => {
@@ -323,7 +498,25 @@ const CreateProductPage = () => {
   return (
     <form noValidate onSubmit={handleSubmit}>
       <div className={styles.wrapper}>
-        <h1 className={styles.purple}>Создание объявления</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className={styles.purple}>Создание объявления</h1>
+          {autoSaveStatus !== "idle" && (
+            <div className="flex items-center gap-3 text-xs text-gray-500">
+              <span>
+                {autoSaveStatus === "saving"
+                  ? "Сохранение черновика..."
+                  : "✓ Черновик сохранён автоматически"}
+              </span>
+              <button
+                type="button"
+                onClick={handleResetForm}
+                className="text-red-500 hover:text-red-600 underline"
+              >
+                Очистить
+              </button>
+            </div>
+          )}
+        </div>
         {userInfo?.adsLimit ? (
           <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 space-y-1.5">
             <div>

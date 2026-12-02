@@ -24,7 +24,7 @@ export const LINKS: SidebarLinkGroup[] = [
       },
       {
         href: "/profile/deals",
-        label: "Безопасные сделки",
+        label: "Заказы",
       },
       {
         href: "/profile/reservations",

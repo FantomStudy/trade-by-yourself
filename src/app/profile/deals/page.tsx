@@ -435,7 +435,7 @@ const DealsPage = () => {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <Typography variant="h1">Безопасные сделки</Typography>
+        <Typography variant="h1">Заказы</Typography>
         <Button
           disabled={isFetching}
           type="button"
@@ -473,7 +473,7 @@ const DealsPage = () => {
               <div key={deal.id} className={styles.card}>
                 <div className={styles.cardRow}>
                   <Typography variant="h2">
-                    Безопасная сделка{" "}
+                    Заказ{" "}
                     <span style={{ fontSize: "14px", fontWeight: "normal", color: "#6b7280" }}>
                     </span>
                   </Typography>

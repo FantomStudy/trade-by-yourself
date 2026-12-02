@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo } from "react";
 
 import { CURRENT_USER_QUERY_KEY } from "@/api/hooks";
 import { getCurrentUserOrNull, getVkOnboardingStatus } from "@/api/requests";
+import { api } from "@/lib/api/instance";
 
 import { AuthContext } from "./AuthContext";
 
@@ -58,13 +59,23 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   }, [data?.id, data?.requireYandexOnboarding, isSyntheticVk, onboarding?.required, pathname, router]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } catch {}
     try {
       document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
       document.cookie = "ws_session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+      document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.torguisam.ru";
+      document.cookie = "ws_session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.torguisam.ru";
     } catch {}
     queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
-  }, [queryClient]);
+    if (pathname && (pathname.startsWith("/profile") || pathname.startsWith("/admin"))) {
+      router.replace("/");
+    } else {
+      router.refresh();
+    }
+  }, [pathname, queryClient, router]);
 
   useEffect(() => {
     if (data?.isBanned) {
