@@ -33,10 +33,12 @@ import { MobileHeader } from "../_components/admin-sidebar";
 const ModerateBadge = ({
   state,
   reason,
+  rejectedManually,
   size = "sm",
 }: {
   state: ModerationState;
   reason: string | null;
+  rejectedManually?: boolean;
   size?: "sm" | "lg";
 }) => {
   const cls =
@@ -49,7 +51,7 @@ const ModerateBadge = ({
     return (
       <span className={`${cls} bg-red-100 text-red-700`}>
         <AlertCircle className={iconCls} />
-        Отклонено ИИ
+        {rejectedManually ? "Отклонено вручную" : "Отклонено ИИ"}
       </span>
     );
   }
@@ -84,6 +86,7 @@ const FILTERS: { value: ModerationFilter; label: string }[] = [
   { value: "MODERATE", label: "На модерации сейчас" },
   { value: "MANUAL", label: "На ручной проверке" },
   { value: "DENIED", label: "Отклонённые ИИ" },
+  { value: "DENIED_MANUAL", label: "Отклонено при ручной проверке" },
   { value: "APPROVED_AI", label: "Одобрено ИИ" },
 ];
 
@@ -598,7 +601,11 @@ const ProductRow = ({
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-start gap-2">
           <span className="font-medium text-gray-900 truncate">{product.name}</span>
-          <ModerateBadge state={product.moderateState} reason={product.moderationRejectionReason} />
+          <ModerateBadge
+            state={product.moderateState}
+            reason={product.moderationRejectionReason}
+            rejectedManually={product.rejectedManually}
+          />
           {product.promotionLevel && product.promotionLevel >= 100 ? (
             <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
               VIP {product.promotionName ? `• ${product.promotionName}` : ""}

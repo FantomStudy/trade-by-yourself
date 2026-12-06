@@ -61,7 +61,7 @@ export interface ExtendedProduct extends Product {
   };
 }
 
-export type ModerationFilter = "MODERATE" | "MANUAL" | "DENIED" | "APPROVED_AI";
+export type ModerationFilter = "MODERATE" | "MANUAL" | "DENIED" | "DENIED_MANUAL" | "APPROVED_AI";
 
 export type ModerationState = "DENIDED" | "MODERATE" | "AI_REVIEWED" | "APPROVED";
 
@@ -72,6 +72,7 @@ export interface ModerationProduct {
   images: string[];
   moderateState: ModerationState;
   moderationRejectionReason: string | null;
+  rejectedManually?: boolean;
   createdAt: string;
   expiresAt?: string;
   daysUntilExpiration?: number;
