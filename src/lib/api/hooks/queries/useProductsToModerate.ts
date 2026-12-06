@@ -5,13 +5,14 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getProductsToModerate } from "@/api/requests";
 
 export const useProductsToModerate = (
-  filter: ModerationFilter = "ALL",
+  filter: ModerationFilter = "MODERATE",
   page: number = 1,
   limit: number = 10,
+  search: string = "",
 ) => {
   return useQuery({
-    queryKey: ["productsToModerate", filter, page, limit],
-    queryFn: () => getProductsToModerate(filter, page, limit),
+    queryKey: ["productsToModerate", filter, page, limit, search],
+    queryFn: () => getProductsToModerate(filter, page, limit, search),
     placeholderData: keepPreviousData,
     staleTime: 15_000,
     refetchOnWindowFocus: false,

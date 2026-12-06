@@ -2,7 +2,7 @@
 
 import type { ModerationFilter, ModerationProduct, ModerationState } from "@/types";
 
-import { AlertCircle, Check, ChevronLeft, ChevronRight, Clock, Eye, Maximize2, Sparkles, X } from "lucide-react";
+import { AlertCircle, Check, ChevronLeft, ChevronRight, Clock, Eye, Maximize2, Search, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -81,9 +81,9 @@ const ModerateBadge = ({
 // ─── Filter tabs ─────────────────────────────────────────────────────────────
 
 const FILTERS: { value: ModerationFilter; label: string }[] = [
-  { value: "ALL", label: "Все" },
-  { value: "DENIED", label: "Отклонено ИИ" },
-  { value: "MANUAL", label: "Ручная проверка" },
+  { value: "MODERATE", label: "На модерации сейчас" },
+  { value: "MANUAL", label: "На ручной проверке" },
+  { value: "DENIED", label: "Отклонённые ИИ" },
   { value: "APPROVED_AI", label: "Одобрено ИИ" },
 ];
 
@@ -686,14 +686,29 @@ const ProductRow = ({
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 const ModerationPage = () => {
-  const [filter, setFilter] = useState<ModerationFilter>("ALL");
+  const [filter, setFilter] = useState<ModerationFilter>("MODERATE");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [detailId, setDetailId] = useState<number | null>(null);
   const [rejectTargetId, setRejectTargetId] = useState<number | null>(null);
   const [actingId, setActingId] = useState<number | null>(null);
 
-  const { data, isLoading, isError, refetch } = useProductsToModerate(filter, page, pageSize);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
+  const { data, isLoading, isError, refetch } = useProductsToModerate(
+    filter,
+    page,
+    pageSize,
+    debouncedSearch,
+  );
   const moderateMutation = useModerateProductMutation();
   const queryClient = useQueryClient();
   const [isRechecking, setIsRechecking] = useState(false);
@@ -780,8 +795,30 @@ const ModerationPage = () => {
         </button>
       </div>
 
-      {/* Filter tabs + page size */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Search + Filter tabs + page size */}
+      <div className="space-y-3">
+        <div className="relative max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Поиск по названию, описанию, ID товара или продавцу..."
+            className="w-full rounded-lg border bg-white py-2 pl-9 pr-9 text-sm text-gray-900 shadow-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+          />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => setSearchInput("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              aria-label="Очистить поиск"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1 rounded-lg border bg-white p-1 shadow-sm w-fit">
           {FILTERS.map((f) => (
             <button
@@ -812,6 +849,7 @@ const ModerationPage = () => {
             <option value={50}>50</option>
           </select>
         </div>
+      </div>
       </div>
 
       {/* Content */}
