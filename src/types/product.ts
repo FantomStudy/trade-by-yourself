@@ -61,7 +61,13 @@ export interface ExtendedProduct extends Product {
   };
 }
 
-export type ModerationFilter = "MODERATE" | "MANUAL" | "DENIED" | "DENIED_MANUAL" | "APPROVED_AI";
+export type ModerationFilter =
+  | "MODERATE"
+  | "MANUAL"
+  | "DENIED"
+  | "DENIED_MANUAL"
+  | "APPROVED_AI"
+  | "APPROVED_MANUAL";
 
 export type ModerationState = "DENIDED" | "MODERATE" | "AI_REVIEWED" | "APPROVED";
 

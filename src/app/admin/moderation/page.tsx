@@ -63,6 +63,14 @@ const ModerateBadge = ({
       </span>
     );
   }
+  if (state === "APPROVED") {
+    return (
+      <span className={`${cls} bg-emerald-100 text-emerald-700`}>
+        <Check className={iconCls} />
+        Одобрено вручную
+      </span>
+    );
+  }
   if (state === "AI_REVIEWED") {
     return (
       <span className={`${cls} bg-blue-100 text-blue-700`}>
@@ -88,6 +96,7 @@ const FILTERS: { value: ModerationFilter; label: string }[] = [
   { value: "DENIED", label: "Отклонённые ИИ" },
   { value: "DENIED_MANUAL", label: "Отклонено при ручной проверке" },
   { value: "APPROVED_AI", label: "Одобрено ИИ" },
+  { value: "APPROVED_MANUAL", label: "Одобрено после ручной проверки" },
 ];
 
 // ─── Lightbox ─────────────────────────────────────────────────────────────────
