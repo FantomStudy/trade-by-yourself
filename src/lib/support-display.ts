@@ -1,7 +1,7 @@
 const STAFF_ROLES = new Set(["SENIOR_MODERATOR", "ADMIN", "SUPERADMIN"]);
 
 export const SUPPORT_CENTER_NAME = "Служба поддержки";
-export const MODERATION_CENTER_NAME = "Модерация платформы";
+export const MODERATION_CENTER_NAME = "Системные уведомления";
 
 export function isSupportStaffRole(role?: string | null): boolean {
   return role != null && STAFF_ROLES.has(role);

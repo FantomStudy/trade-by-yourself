@@ -151,7 +151,11 @@ const MessagesPage = () => {
               <p className="line-clamp-2 min-w-0 break-all text-sm text-gray-700">
                 {formatLastMessage(chat.lastMessage.content)}
               </p>
-            ) : null}
+            ) : (
+              <p className="text-sm text-gray-400">
+                Здесь будут появляться уведомления о модерации, баннерах и объявлениях
+              </p>
+            )}
           </Link>
         ))}
 
