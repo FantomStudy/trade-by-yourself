@@ -66,7 +66,7 @@ function SupportPreviewCard({
 }
 
 const MessagesPage = () => {
-  const { data: chats, isLoading } = useChats();
+  const { data: chats, isLoading } = useChats({ staleTime: 0, refetchOnMount: "always" });
   const [supportPreview, setSupportPreview] = useState<{ text?: string; hasStaffReply: boolean }>({
     hasStaffReply: false,
   });
@@ -125,39 +125,56 @@ const MessagesPage = () => {
           lastMessage={supportPreview.text}
         />
 
-        {moderationChats.map((chat) => (
-          <Link
-            key={chat.id}
-            href={`/profile/messages/${chat.id}` as "/profile/messages/1"}
-            className="block rounded-lg border border-amber-200 bg-amber-50/40 p-4 shadow-sm transition-shadow hover:shadow-md overflow-hidden"
-          >
+        {moderationChats.length > 0 ? (
+          moderationChats.map((chat) => (
+            <Link
+              key={chat.id}
+              href={`/profile/messages/${chat.id}` as "/profile/messages/1"}
+              className="block rounded-lg border border-amber-200 bg-amber-50/40 p-4 shadow-sm transition-shadow hover:shadow-md overflow-hidden"
+            >
+              <div className="mb-2 flex items-start gap-3">
+                <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-md bg-amber-100">
+                  <MessageSquare className="h-8 w-8 text-amber-700" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-semibold truncate">{MODERATION_CENTER_NAME}</h3>
+                    {(chat.unreadCount ?? 0) > 0 && (
+                      <span className="flex h-5 min-w-[20px] px-1.5 flex-shrink-0 items-center justify-center rounded-full bg-amber-600 text-xs font-medium text-white">
+                        {chat.unreadCount}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-amber-800 truncate">Уведомления о действиях, баннерах и модерации</p>
+                </div>
+              </div>
+              {chat.lastMessage ? (
+                <p className="line-clamp-2 min-w-0 break-all text-sm text-gray-700">
+                  {formatLastMessage(chat.lastMessage.content)}
+                </p>
+              ) : (
+                <p className="text-sm text-gray-400">
+                  Здесь будут появляться уведомления о модерации, баннерах и объявлениях
+                </p>
+              )}
+            </Link>
+          ))
+        ) : (
+          <div className="block rounded-lg border border-amber-200 bg-amber-50/40 p-4 shadow-sm overflow-hidden">
             <div className="mb-2 flex items-start gap-3">
               <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-md bg-amber-100">
                 <MessageSquare className="h-8 w-8 text-amber-700" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-semibold truncate">{MODERATION_CENTER_NAME}</h3>
-                  {(chat.unreadCount ?? 0) > 0 && (
-                    <span className="flex h-5 min-w-[20px] px-1.5 flex-shrink-0 items-center justify-center rounded-full bg-amber-600 text-xs font-medium text-white">
-                      {chat.unreadCount}
-                    </span>
-                  )}
-                </div>
+                <h3 className="font-semibold truncate">{MODERATION_CENTER_NAME}</h3>
                 <p className="text-sm text-amber-800 truncate">Уведомления о действиях, баннерах и модерации</p>
               </div>
             </div>
-            {chat.lastMessage ? (
-              <p className="line-clamp-2 min-w-0 break-all text-sm text-gray-700">
-                {formatLastMessage(chat.lastMessage.content)}
-              </p>
-            ) : (
-              <p className="text-sm text-gray-400">
-                Здесь будут появляться уведомления о модерации, баннерах и объявлениях
-              </p>
-            )}
-          </Link>
-        ))}
+            <p className="text-sm text-gray-400">
+              Здесь будут появляться уведомления о модерации, баннерах и объявлениях
+            </p>
+          </div>
+        )}
 
         {productChats.length === 0 ? (
           <div className="flex min-h-[280px] flex-col items-center justify-center rounded-lg bg-white p-8 text-center shadow-sm">
