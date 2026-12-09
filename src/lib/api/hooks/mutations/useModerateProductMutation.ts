@@ -17,6 +17,10 @@ export const useModerateProductMutation = () => {
     }) => moderateProduct(productId, status, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["productsToModerate"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-user-products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["user", "current"] });
     },
   });
 };

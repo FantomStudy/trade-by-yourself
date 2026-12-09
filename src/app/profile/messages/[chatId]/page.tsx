@@ -81,12 +81,13 @@ const ChatPage = () => {
     const handleNewMessage = (data: SocketMessage) => {
       console.log("Received newMessage event:", data);
       if (data.chatId === chatIdNum) {
-        const isMyMessage = data.senderId === currentUser?.id;
+        const isMyMessage = !chat?.isModerationChat && data.senderId === currentUser?.id;
         const newMessage: Message = {
           chatId: data.chatId,
           content: data.content,
           createdAt: data.createdAt,
           id: data.id,
+          isFromMe: isMyMessage,
           isRead: false, // false означает "не прочитано получателем"
           senderId: data.senderId,
           timeString: data.timeString,
@@ -422,42 +423,52 @@ const ChatPage = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Поле ввода */}
-      <div className="bg-white p-4 shadow-sm">
-        <div className="flex items-end gap-3">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handleImageUpload}
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex h-12 w-12 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
-            title="Прикрепить изображение"
-          >
-            <ImageIcon className="h-5 w-5" />
-          </button>
-          <textarea
-            className="flex-1 resize-none rounded-lg bg-gray-50 px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            value={message}
-            maxLength={2000}
-            onChange={handleMessageChange}
-            onKeyPress={handleKeyPress}
-            placeholder="Сообщение"
-            rows={1}
-          />
-          <Button
-            className="h-12 w-12 rounded-full bg-blue-500 p-0 hover:bg-blue-600"
-            disabled={!isConnected || !message.trim()}
-            onClick={handleSend}
-          >
-            <Send className="h-5 w-5" />
-          </Button>
+      {/* Поле ввода или подсказка для системного чата уведомлений */}
+      {isModerationChat ? (
+        <div className="border-t border-amber-200 bg-amber-50/60 px-4 py-3 text-center text-sm text-amber-900">
+          Это диалог системных уведомлений. Если у вас есть вопрос, напишите в{" "}
+          <Link href="/profile/messages/support" className="font-medium text-purple-700 underline hover:text-purple-800">
+            Службу поддержки
+          </Link>
+          .
         </div>
-      </div>
+      ) : (
+        <div className="bg-white p-4 shadow-sm">
+          <div className="flex items-end gap-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleImageUpload}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex h-12 w-12 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+              title="Прикрепить изображение"
+            >
+              <ImageIcon className="h-5 w-5" />
+            </button>
+            <textarea
+              className="flex-1 resize-none rounded-lg bg-gray-50 px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              value={message}
+              maxLength={2000}
+              onChange={handleMessageChange}
+              onKeyPress={handleKeyPress}
+              placeholder="Сообщение"
+              rows={1}
+            />
+            <Button
+              className="h-12 w-12 rounded-full bg-blue-500 p-0 hover:bg-blue-600"
+              disabled={!isConnected || !message.trim()}
+              onClick={handleSend}
+            >
+              <Send className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       {otherUser && (
         <ReportUserDialog

@@ -419,7 +419,11 @@ export const UsersTable = ({ searchQuery }: UsersTableProps) => {
         </DialogContent>
       </Dialog>
 
-      <UserProductsDialog open={productsOpen} user={productsUser} onOpenChange={setProductsOpen} />
+      <UserProductsDialog
+        open={productsOpen}
+        user={users.find((u) => u.id === productsUser?.id) ?? productsUser}
+        onOpenChange={setProductsOpen}
+      />
       <UserReviewsDialog open={reviewsOpen} user={reviewsUser} onOpenChange={setReviewsOpen} />
     </>
   );

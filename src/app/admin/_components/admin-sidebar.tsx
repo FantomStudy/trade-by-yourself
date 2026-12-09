@@ -108,9 +108,10 @@ export const AdminSidebar = () => {
     (t) => (t.unreadCount ?? 0) > 0 || t.status === "OPEN",
   ).length;
 
-  const dealsCount = (dealsData ?? []).filter(
-    (d) => d.status === "CREATED" || d.status === "DISPUTE",
-  ).length;
+  const dealsCount = (dealsData ?? []).filter((d) => {
+    const code = (d as { statusCode?: string; status?: string }).statusCode ?? d.status;
+    return code === "CREATED" || code === "DISPUTE";
+  }).length;
 
   const moderationCount = productsData?.total ?? 0;
   const bannerCount = bannersData?.length ?? 0;

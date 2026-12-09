@@ -41,7 +41,7 @@ function SupportPreviewCard({
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold truncate">{SUPPORT_CENTER_NAME}</h3>
-          <p className="text-sm text-purple-600 truncate">Поддержка и системные уведомления</p>
+          <p className="text-sm text-purple-600 truncate">Чат технической поддержки</p>
         </div>
       </div>
       <div className="flex items-start gap-2 min-w-0">
@@ -136,8 +136,15 @@ const MessagesPage = () => {
                 <MessageSquare className="h-8 w-8 text-amber-700" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold truncate">{MODERATION_CENTER_NAME}</h3>
-                <p className="text-sm text-amber-800 truncate">Уведомления по объявлениям</p>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-semibold truncate">{MODERATION_CENTER_NAME}</h3>
+                  {(chat.unreadCount ?? 0) > 0 && (
+                    <span className="flex h-5 min-w-[20px] px-1.5 flex-shrink-0 items-center justify-center rounded-full bg-amber-600 text-xs font-medium text-white">
+                      {chat.unreadCount}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-amber-800 truncate">Уведомления о действиях, баннерах и модерации</p>
               </div>
             </div>
             {chat.lastMessage ? (

@@ -69,6 +69,8 @@ export default function AdminDealsPage() {
     onSuccess: () => {
       toast.success("Статус сделки обновлен");
       queryClient.invalidateQueries({ queryKey: ["admin-deals"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-sidebar-deals"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-analytics"] });
       if (selectedDeal) {
         queryClient.invalidateQueries({ queryKey: ["admin-deal-logs", selectedDeal.id] });
       }

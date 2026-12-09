@@ -99,6 +99,8 @@ export function UserProductsDialog({ user, open, onOpenChange }: UserProductsDia
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["admin-user-products", user?.id] }),
         queryClient.invalidateQueries({ queryKey: ["admin-users"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-analytics"] }),
+        queryClient.invalidateQueries({ queryKey: ["productsToModerate"] }),
       ]);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Не удалось изменить статус объявления"));
@@ -120,6 +122,8 @@ export function UserProductsDialog({ user, open, onOpenChange }: UserProductsDia
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["admin-user-products", user?.id] }),
         queryClient.invalidateQueries({ queryKey: ["admin-users"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin-analytics"] }),
+        queryClient.invalidateQueries({ queryKey: ["productsToModerate"] }),
       ]);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Не удалось удалить объявление"));
