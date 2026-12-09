@@ -132,9 +132,16 @@ export const SupportChatView = ({ backHref = "/" }: SupportChatViewProps) => {
     ws.onmessage = (event) => {
       const packet = parseSupportSocketMessage(event.data as string);
       if (!packet) return;
-      if (packet.event === "newSupportMessage") {
+      if (packet.event === "newSupportMessage" || packet.event === "supportNotification") {
         const payload = packet.data as { ticketId: number; message: SupportTicketMessage };
-        if (payload?.message) mergeMessage(payload.message);
+        if (payload?.ticketId && !ticketIdRef.current) {
+          ticketIdRef.current = payload.ticketId;
+          setTicketId(payload.ticketId);
+          sendSupportSocketEvent(ws, "joinTicket", { ticketId: payload.ticketId });
+        }
+        if (payload?.message && (!ticketIdRef.current || payload.message.ticketId === ticketIdRef.current)) {
+          mergeMessage(payload.message);
+        }
       }
     };
 

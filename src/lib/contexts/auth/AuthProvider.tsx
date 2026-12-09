@@ -23,9 +23,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     queryFn: getCurrentUserOrNull,
     refetchOnMount: true,
     staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-    retry: 2,
+    gcTime: 30 * 60 * 1000,
+    retry: 3,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 5000),
     refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    placeholderData: (prev) => prev,
   });
   const isSyntheticVk = Boolean(
     data?.phoneNumber?.toUpperCase().startsWith("VK_") ||
@@ -64,6 +67,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       await api("/auth/logout", { method: "POST" });
     } catch {}
     try {
+      localStorage.removeItem("torguisam_sid");
       document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
       document.cookie = "ws_session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
       document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.torguisam.ru";

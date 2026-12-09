@@ -137,8 +137,10 @@ const CreateProductPage = () => {
       try {
         const parsedPrice = formData.price.trim() ? Number(formData.price) : undefined;
         const parsedQuantity = formData.quantity.trim() ? Number(formData.quantity) : undefined;
+        const allowedFieldIds = new Set(fields.map((f) => String(f.id)));
         const normalizedFieldValues = Object.entries(fieldValues).reduce<Record<string, string>>(
           (acc, [k, v]) => {
+            if (!allowedFieldIds.has(k)) return acc;
             const tr = v.trim();
             if (tr) acc[k] = tr;
             return acc;
@@ -243,6 +245,16 @@ const CreateProductPage = () => {
   const executeCreateProduct = async (isPaid: boolean) => {
     setIsPaymentConfirmOpen(false);
     const parsedQuantity = Number(formData.quantity || "1");
+    const allowedFieldIds = new Set(fields.map((f) => String(f.id)));
+    const filteredFieldValues = Object.entries(fieldValues).reduce<Record<string, string>>(
+      (acc, [k, v]) => {
+        if (!allowedFieldIds.has(k)) return acc;
+        const tr = v.trim();
+        if (tr) acc[k] = tr;
+        return acc;
+      },
+      {},
+    );
 
     try {
       const data = (await createProductMutation.mutateAsync({
@@ -256,7 +268,7 @@ const CreateProductPage = () => {
         description: formData.description,
         address: formData.address,
         images,
-        fieldValues,
+        fieldValues: filteredFieldValues,
         videoUrl: formData.videoUrl,
         ...(coordinates && {
           latitude: coordinates.lat,
@@ -392,8 +404,10 @@ const CreateProductPage = () => {
     try {
       const parsedPrice = formData.price.trim() ? Number(formData.price) : undefined;
       const parsedQuantity = formData.quantity.trim() ? Number(formData.quantity) : undefined;
+      const allowedFieldIds = new Set(fields.map((f) => String(f.id)));
       const normalizedFieldValues = Object.entries(fieldValues).reduce<Record<string, string>>(
         (acc, [key, value]) => {
+          if (!allowedFieldIds.has(key)) return acc;
           const trimmed = value.trim();
           if (trimmed) acc[key] = trimmed;
           return acc;
@@ -664,14 +678,15 @@ const CreateProductPage = () => {
           className={`w-full rounded border border-gray-300 bg-white p-2 ${submitAttempted && requiredValidation.categoryId ? styles.invalidField : ""}`}
           name="categoryId"
           value={formData.categoryId}
-          onChange={(e) =>
+          onChange={(e) => {
             setFormData((prev) => ({
               ...prev,
               categoryId: e.target.value,
               subcategoryId: "",
               typeId: "",
-            }))
-          }
+            }));
+            setFieldValues({});
+          }}
         >
           <option value="">Выберите категорию</option>
           {categories.map((category) => (
@@ -691,13 +706,14 @@ const CreateProductPage = () => {
           disabled={!formData.categoryId}
           name="subcategoryId"
           value={formData.subcategoryId}
-          onChange={(e) =>
+          onChange={(e) => {
             setFormData((prev) => ({
               ...prev,
               subcategoryId: e.target.value,
               typeId: "",
-            }))
-          }
+            }));
+            setFieldValues({});
+          }}
         >
           <option value="">Выберите подкатегорию</option>
           {availableSubcategories.map((subcategory) => (
@@ -717,12 +733,13 @@ const CreateProductPage = () => {
           disabled={!formData.subcategoryId}
           name="typeId"
           value={formData.typeId}
-          onChange={(e) =>
+          onChange={(e) => {
             setFormData((prev) => ({
               ...prev,
               typeId: e.target.value,
-            }))
-          }
+            }));
+            setFieldValues({});
+          }}
         >
           <option value="">Выберите тип</option>
           {availableTypes.map((type) => (

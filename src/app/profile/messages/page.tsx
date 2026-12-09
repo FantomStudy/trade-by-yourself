@@ -2,13 +2,14 @@
 
 import { MessageSquare } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BannerSlot } from "@/components/BannerSlot";
 import { useChats } from "@/lib/api/hooks";
 import { getMySupportTickets } from "@/lib/api/requests";
 import { resolveChatTitle } from "@/lib/chat-title";
 import { toCurrency } from "@/lib/format";
 import { MODERATION_CENTER_NAME, SUPPORT_CENTER_NAME } from "@/lib/support-display";
+import { createSupportSocket, parseSupportSocketMessage } from "@/lib/support-socket";
 
 function formatLastMessage(content?: string | null): string {
   if (!content) return "";
@@ -70,23 +71,36 @@ const MessagesPage = () => {
     hasStaffReply: false,
   });
 
-  useEffect(() => {
-    void (async () => {
-      try {
-        const list = await getMySupportTickets();
-        const open = list.tickets.find((t) => t.status === "OPEN" || t.status === "IN_PROGRESS");
-        const last = open?.lastMessage;
-        const lastReadId = typeof window !== "undefined" && open ? localStorage.getItem(`support_last_read_${open.id}`) : null;
-        const hasStaffReply = Boolean(last && last.authorId !== open?.userId && String(last.id) !== lastReadId);
-        setSupportPreview({
-          text: last?.text,
-          hasStaffReply,
-        });
-      } catch {
-        setSupportPreview({ hasStaffReply: false });
-      }
-    })();
+  const loadSupportPreview = useCallback(async () => {
+    try {
+      const list = await getMySupportTickets();
+      const open = list.tickets.find((t) => t.status === "OPEN" || t.status === "IN_PROGRESS");
+      const last = open?.lastMessage;
+      const lastReadId = typeof window !== "undefined" && open ? localStorage.getItem(`support_last_read_${open.id}`) : null;
+      const hasStaffReply = Boolean(last && last.authorId !== open?.userId && String(last.id) !== lastReadId);
+      setSupportPreview({
+        text: last?.text,
+        hasStaffReply,
+      });
+    } catch {
+      setSupportPreview({ hasStaffReply: false });
+    }
   }, []);
+
+  useEffect(() => {
+    void loadSupportPreview();
+    const ws = createSupportSocket();
+    if (!ws) return;
+    ws.onmessage = (event) => {
+      const packet = parseSupportSocketMessage(event.data as string);
+      if (packet?.event === "supportNotification" || packet?.event === "newSupportMessage") {
+        void loadSupportPreview();
+      }
+    };
+    return () => {
+      ws.close();
+    };
+  }, [loadSupportPreview]);
 
   const productChats = (chats ?? []).filter((chat) => !chat.isModerationChat);
   const moderationChats = (chats ?? []).filter((chat) => chat.isModerationChat);

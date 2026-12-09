@@ -14,6 +14,9 @@ export async function getCurrentUserOrNull(): Promise<CurrentUser | null> {
     if (err instanceof FetchError && (err.response?.status === 401 || err.response?.status === 403)) {
       if (typeof window !== "undefined") {
         try {
+          if (err.response?.status === 401 || err.response?._data?.code === "USER_BANNED") {
+            localStorage.removeItem("torguisam_sid");
+          }
           document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
           document.cookie = "ws_session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
         } catch {}

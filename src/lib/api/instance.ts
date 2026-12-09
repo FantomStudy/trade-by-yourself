@@ -14,11 +14,41 @@ if (!BASE_URL) {
 /** База REST и Socket.IO (namespace `/chat`) — один хост с `NEXT_PUBLIC_API_URL`. */
 export const API_BASE_URL = BASE_URL;
 
+const SESSION_BACKUP_KEY = "torguisam_sid";
+
+function readWsSessionCookie(): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie
+    .split(";")
+    .map((p) => p.trim())
+    .find((p) => p.startsWith("ws_session_id="));
+  if (!match) return null;
+  const val = match.slice("ws_session_id=".length);
+  return val ? decodeURIComponent(val) : null;
+}
+
 export const api = ofetch.create({
   baseURL: BASE_URL,
   credentials: "include",
   onRequest: async ({ options }) => {
-    if (typeof window !== "undefined") return;
+    if (typeof window !== "undefined") {
+      try {
+        const cookieSid = readWsSessionCookie();
+        if (cookieSid) {
+          localStorage.setItem(SESSION_BACKUP_KEY, cookieSid);
+        } else {
+          const savedSid = localStorage.getItem(SESSION_BACKUP_KEY);
+          if (savedSid) {
+            const headers = new Headers(options.headers);
+            if (!headers.has("Authorization")) {
+              headers.set("Authorization", `Bearer ${savedSid}`);
+              options.headers = headers;
+            }
+          }
+        }
+      } catch {}
+      return;
+    }
 
     const { cookies } = await import("next/headers");
     const cookieStore = await cookies();
@@ -39,6 +69,9 @@ export const api = ofetch.create({
     const reqUrl = typeof request === "string" ? request : request?.url || "";
     const isAuthMe = reqUrl.includes("/auth/me");
     if ((response.status === 401 && isAuthMe) || isBanned) {
+      try {
+        localStorage.removeItem(SESSION_BACKUP_KEY);
+      } catch {}
       if (isBanned) {
         try {
           document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";

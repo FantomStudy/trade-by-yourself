@@ -2,6 +2,7 @@ import { API_BASE_URL } from "@/lib/api/instance";
 
 export type SupportEventName =
   | "newSupportMessage"
+  | "supportNotification"
   | "joinedTicket"
   | "error";
 

@@ -117,14 +117,22 @@ const ChatPage = () => {
       }
     };
 
+    const handleSocketError = (data: { message?: string }) => {
+      if (data?.message) {
+        toast.error(data.message);
+      }
+    };
+
     socket.on("newMessage", handleNewMessage);
     socket.on("userTyping", handleUserTyping);
     socket.on("messagesRead", handleMessagesRead);
+    socket.on("error", handleSocketError);
 
     return () => {
       socket.off("newMessage", handleNewMessage);
       socket.off("userTyping", handleUserTyping);
       socket.off("messagesRead", handleMessagesRead);
+      socket.off("error", handleSocketError);
       leaveChat(chatIdNum);
     };
   }, [socket, isConnected, chatIdNum, currentUser?.id, joinChat, leaveChat, markAsRead]);
