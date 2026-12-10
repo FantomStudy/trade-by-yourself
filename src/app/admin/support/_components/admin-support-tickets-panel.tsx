@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { CheckCheck, Image as ImageIcon, MessageSquare, Plus, Search, Send, User as UserIcon, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -47,10 +48,11 @@ function isSupportStaff(role?: string | null) {
 }
 
 export function AdminSupportTicketsPanel() {
+  const queryClient = useQueryClient();
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [messages, setMessages] = useState<SupportTicketMessage[]>([]);
-  const [readTicketIds, setReadTicketIds] = useState<Set<number>>(new Set());
+  const [ticketFilter, setTicketFilter] = useState<"ALL" | "WAITING" | "READ">("ALL");
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -225,7 +227,6 @@ export function AdminSupportTicketsPanel() {
   const openTicket = async (ticketId: number) => {
     selectedIdRef.current = ticketId;
     setSelectedId(ticketId);
-    setReadTicketIds((prev) => new Set(prev).add(ticketId));
     setTickets((prev) =>
       prev.map((t) => (t.id === ticketId ? { ...t, unreadCount: 0 } : t))
     );
@@ -234,7 +235,8 @@ export function AdminSupportTicketsPanel() {
     // Джойним WS-рум
     if (wsRef.current) tryJoin(wsRef.current);
     try {
-      void markSupportTicketRead(ticketId).catch(() => {});
+      await markSupportTicketRead(ticketId).catch(() => {});
+      void queryClient.invalidateQueries({ queryKey: ["admin-sidebar-support"] });
       await loadMessages(ticketId);
       scrollToBottom(true);
     } catch (error) {
@@ -253,6 +255,7 @@ export function AdminSupportTicketsPanel() {
       await loadMessages(selectedId);
       scrollToBottom(true);
       await refreshTickets();
+      void queryClient.invalidateQueries({ queryKey: ["admin-sidebar-support"] });
     } catch (error) {
       toast.error(getApiErrorMessage(error, "Не удалось отправить ответ"));
       setReply(text);
@@ -373,17 +376,50 @@ export function AdminSupportTicketsPanel() {
       <div className="grid flex-1 min-h-0 overflow-hidden md:grid-cols-[280px_1fr]">
         {/* Список тикетов */}
         <div className={`h-full overflow-y-auto border-r ${selectedId != null ? "hidden md:block" : "block"}`}>
-          <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-gray-50/95 px-3 py-2 backdrop-blur">
-            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Обращения</span>
-            <button
-              type="button"
-              onClick={() => setIsNewChatOpen(true)}
-              className="flex items-center gap-1 rounded bg-purple-600 px-2 py-1 text-xs font-medium text-white shadow-sm hover:bg-purple-700 transition-colors"
-              title="Написать пользователю"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Написать</span>
-            </button>
+          <div className="sticky top-0 z-10 border-b bg-gray-50/95 backdrop-blur">
+            <div className="flex items-center justify-between px-3 py-2">
+              <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Обращения</span>
+              <button
+                type="button"
+                onClick={() => setIsNewChatOpen(true)}
+                className="flex items-center gap-1 rounded bg-purple-600 px-2 py-1 text-xs font-medium text-white shadow-sm hover:bg-purple-700 transition-colors"
+                title="Написать пользователю"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Написать</span>
+              </button>
+            </div>
+            <div className="flex gap-1 px-2 pb-2 text-[11px]">
+              {(
+                [
+                  { id: "ALL", label: `Все (${tickets.length})` },
+                  {
+                    id: "WAITING",
+                    label: `Ждут (${tickets.filter((t) => {
+                      const lastIsStaff = t.lastMessage
+                        ? isSupportStaff((t.lastMessage.author as any)?.role?.name) ||
+                          t.lastMessage.authorId !== t.userId
+                        : false;
+                      return (t.unreadCount ?? 0) > 0 || (!lastIsStaff && t.status !== "RESOLVED" && t.status !== "CLOSED");
+                    }).length})`,
+                  },
+                  { id: "READ", label: "Прочитанные" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setTicketFilter(tab.id)}
+                  className={`flex-1 rounded px-1.5 py-1 font-medium transition-colors ${
+                    ticketFilter === tab.id
+                      ? "bg-purple-600 text-white"
+                      : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {tickets.length === 0 ? (
@@ -399,51 +435,88 @@ export function AdminSupportTicketsPanel() {
               </button>
             </div>
           ) : (
-            tickets.map((ticket) => {
-              const unread = (selectedId === ticket.id || readTicketIds.has(ticket.id)) ? 0 : (ticket.unreadCount ?? 0);
-              const lastMsgIsStaff = ticket.lastMessage
-                ? isSupportStaff((ticket.lastMessage.author as any)?.role?.name) ||
-                  ticket.lastMessage.authorId !== ticket.userId
-                : false;
+            tickets
+              .filter((ticket) => {
+                const unread = selectedId === ticket.id ? 0 : (ticket.unreadCount ?? 0);
+                const lastMsgIsStaff = ticket.lastMessage
+                  ? isSupportStaff((ticket.lastMessage.author as any)?.role?.name) ||
+                    ticket.lastMessage.authorId !== ticket.userId
+                  : false;
+                const isWaiting =
+                  unread > 0 || (!lastMsgIsStaff && ticket.status !== "RESOLVED" && ticket.status !== "CLOSED");
+                if (ticketFilter === "WAITING") return isWaiting;
+                if (ticketFilter === "READ") return !isWaiting;
+                return true;
+              })
+              .map((ticket) => {
+                const unread = selectedId === ticket.id ? 0 : (ticket.unreadCount ?? 0);
+                const lastMsgIsStaff = ticket.lastMessage
+                  ? isSupportStaff((ticket.lastMessage.author as any)?.role?.name) ||
+                    ticket.lastMessage.authorId !== ticket.userId
+                  : false;
+                const isWaiting =
+                  unread > 0 || (!lastMsgIsStaff && ticket.status !== "RESOLVED" && ticket.status !== "CLOSED");
 
-              return (
-                <button
-                  key={ticket.id}
-                  type="button"
-                  className={`block w-full border-b p-3 text-left transition-colors hover:bg-gray-50 ${
-                    selectedId === ticket.id ? "bg-purple-50" : ""
-                  }`}
-                  onClick={() => void openTicket(ticket.id)}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <MessageSquare className="h-4 w-4 shrink-0 text-purple-600" />
-                      <span className="truncate font-medium text-sm text-gray-900">
-                        {ticket.user?.fullName ?? "Пользователь"}
+                return (
+                  <button
+                    key={ticket.id}
+                    type="button"
+                    className={`block w-full border-b p-3 text-left transition-colors hover:bg-gray-50 ${
+                      selectedId === ticket.id
+                        ? "bg-purple-50"
+                        : unread > 0
+                          ? "bg-amber-50/80 border-l-4 border-l-amber-500"
+                          : isWaiting
+                            ? "bg-purple-50/30 border-l-4 border-l-purple-400"
+                            : ""
+                    }`}
+                    onClick={() => void openTicket(ticket.id)}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <MessageSquare
+                          className={`h-4 w-4 shrink-0 ${
+                            unread > 0 ? "text-amber-600" : isWaiting ? "text-purple-600" : "text-gray-400"
+                          }`}
+                        />
+                        <span
+                          className={`truncate text-sm ${
+                            unread > 0 || isWaiting ? "font-semibold text-gray-900" : "font-medium text-gray-700"
+                          }`}
+                        >
+                          {ticket.user?.fullName ?? "Пользователь"}
+                        </span>
+                      </div>
+                      {unread > 0 ? (
+                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] font-bold text-white shadow-sm">
+                          {unread}
+                        </span>
+                      ) : isWaiting ? (
+                        <span className="shrink-0 rounded-full bg-purple-100 px-1.5 py-0.5 text-[10px] font-medium text-purple-700">
+                          Ждёт ответа
+                        </span>
+                      ) : (
+                        <span className="shrink-0 rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
+                          {lastMsgIsStaff ? "Отвечено" : "Прочитано"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-1 text-xs text-gray-500">
+                      <p className="truncate flex items-center gap-1 min-w-0 flex-1">
+                        {lastMsgIsStaff && (
+                          <CheckCheck className="inline h-3.5 w-3.5 shrink-0 text-blue-500" />
+                        )}
+                        <span className="truncate">
+                          {formatSupportMessagePreview(ticket.lastMessage?.text) || fixMojibake(ticket.subject)}
+                        </span>
+                      </p>
+                      <span className="shrink-0 text-[10px] text-gray-400">
+                        {ticket.status}
                       </span>
                     </div>
-                    {unread > 0 && (
-                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-purple-600 px-1.5 text-[11px] font-bold text-white shadow-sm">
-                        {unread}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-1 text-xs text-gray-500">
-                    <p className="truncate flex items-center gap-1 min-w-0 flex-1">
-                      {lastMsgIsStaff && (
-                        <CheckCheck className="inline h-3.5 w-3.5 shrink-0 text-blue-500" />
-                      )}
-                      <span className="truncate">
-                        {formatSupportMessagePreview(ticket.lastMessage?.text) || fixMojibake(ticket.subject)}
-                      </span>
-                    </p>
-                    <span className="shrink-0 text-[10px] text-gray-400">
-                      {ticket.status}
-                    </span>
-                  </div>
-                </button>
-              );
-            })
+                  </button>
+                );
+              })
           )}
         </div>
 
