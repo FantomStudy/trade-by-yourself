@@ -19,6 +19,7 @@ export async function getCurrentUserOrNull(): Promise<CurrentUser | null> {
           }
           document.cookie = "session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
           document.cookie = "ws_session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+          document.cookie = "ws_session_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=.torguisam.ru";
         } catch {}
       }
       return null;

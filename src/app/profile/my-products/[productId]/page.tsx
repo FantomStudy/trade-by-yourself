@@ -277,13 +277,20 @@ const EditProductPage = ({ params }: EditProductPageProps) => {
       const resolvedSubcategoryId = Number(formData.subcategoryId || product?.subCategory?.id || 0);
 
       // Переупорядочиваем изображения так, чтобы основное было первым
+      let orderedExisting = [...existingImages];
       let orderedImages = images;
-      if (images.length > 0 && mainImageIndex >= existingImages.length) {
+      let mainImagePosition: "existing" | "new" | undefined;
+      if (mainImageIndex < orderedExisting.length && orderedExisting.length > 0) {
+        const [mainExisting] = orderedExisting.splice(mainImageIndex, 1);
+        orderedExisting = [mainExisting, ...orderedExisting];
+        mainImagePosition = "existing";
+      } else if (images.length > 0 && mainImageIndex >= orderedExisting.length) {
         // Основное изображение - это новое фото
-        const newImageIndex = mainImageIndex - existingImages.length;
+        const newImageIndex = mainImageIndex - orderedExisting.length;
         orderedImages = [...images];
         const [mainImage] = orderedImages.splice(newImageIndex, 1);
         orderedImages = [mainImage, ...orderedImages];
+        mainImagePosition = "new";
       }
 
       await updateProductMutation.mutateAsync(
@@ -297,6 +304,8 @@ const EditProductPage = ({ params }: EditProductPageProps) => {
           ...(formData.typeId ? { typeId: Number(formData.typeId) } : {}),
           ...(formData.description.trim() ? { description: formData.description.trim() } : {}),
           ...(formData.address.trim() ? { address: formData.address.trim() } : {}),
+          existingImages: orderedExisting,
+          ...(mainImagePosition ? { mainImagePosition } : {}),
           images: orderedImages.length > 0 ? orderedImages : undefined,
           fieldValues: Object.keys(fieldValues).length > 0 ? fieldValues : undefined,
           ...(formData.videoUrl.trim() ? { videoUrl: formData.videoUrl.trim() } : {}),
@@ -336,6 +345,10 @@ const EditProductPage = ({ params }: EditProductPageProps) => {
 
     const isDraft = product?.moderateState === "DRAFT";
     if (!isDraft) {
+      if (getTotalImages() === 0) {
+        setError("Добавьте хотя бы одно изображение");
+        return;
+      }
       const totalPhotos = getTotalImages();
       const isAlreadyPaidPhotos = Boolean(
         product?.hasPaidExtraPhotos || (product?.images && product.images.length > 8)
@@ -420,6 +433,7 @@ const EditProductPage = ({ params }: EditProductPageProps) => {
         typeId: Number(formData.typeId),
         description: formData.description.trim() || undefined,
         address: formData.address.trim() || undefined,
+        existingImages,
         images: images.length > 0 ? images : undefined,
         fieldValues: Object.keys(fieldValues).length > 0 ? fieldValues : undefined,
         videoUrl: formData.videoUrl.trim() || undefined,

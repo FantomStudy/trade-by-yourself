@@ -22,6 +22,8 @@ export const updateProduct = async (productId: number, data: UpdateProductData) 
       ...(data.fieldValues && Object.keys(data.fieldValues).length > 0
         ? { fieldValues: data.fieldValues }
         : {}),
+      ...(data.existingImages !== undefined ? { existingImages: data.existingImages } : {}),
+      ...(data.mainImagePosition ? { mainImagePosition: data.mainImagePosition } : {}),
     };
 
     return api(`/product/${productId}`, {
@@ -50,6 +52,14 @@ export const updateProduct = async (productId: number, data: UpdateProductData) 
   // Добавляем дополнительные поля как JSON
   if (data.fieldValues && Object.keys(data.fieldValues).length > 0) {
     formData.append("fieldValues", JSON.stringify(data.fieldValues));
+  }
+
+  // Добавляем сохранённые существующие изображения (в нужном порядке)
+  if (data.existingImages !== undefined) {
+    formData.append("existingImages", JSON.stringify(data.existingImages));
+  }
+  if (data.mainImagePosition) {
+    formData.append("mainImagePosition", data.mainImagePosition);
   }
 
   // Добавляем новые изображения

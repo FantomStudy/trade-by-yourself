@@ -39,6 +39,8 @@ export const updateProductSchema = z.object({
   videoUrl: z.string().optional(),
   fieldValues: z.record(z.string(), z.string()).optional(),
   images: z.array(z.instanceof(File)).optional(),
+  existingImages: z.array(z.string()).optional(),
+  mainImagePosition: z.enum(["existing", "new"]).optional(),
 });
 
 export type UpdateProductData = z.infer<typeof updateProductSchema>;
