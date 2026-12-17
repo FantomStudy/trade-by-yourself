@@ -81,16 +81,15 @@ export const MyProductCard = ({
     // Если товар скрыт, действие — вернуть в продажу / продлить
     if (product.isHide) {
       const isExpired = Boolean(product.isExpired);
-      const remainingFree = userInfo?.adsLimit?.remaining ?? 0;
       const costPerAd = userInfo?.adsLimit?.costPerAd ?? 50;
 
-      // Если срок истёк и бесплатный лимит на месяц исчерпан — предупреждаем о списании 50 ₽
-      if (isExpired && remainingFree <= 0) {
+      // Если срок истёк — продление всегда стоит 50 ₽
+      if (isExpired) {
         const userBalance = (userInfo?.balance ?? 0) + (userInfo?.bonusBalance ?? 0);
         const confirmMsg =
           userBalance < costPerAd
-            ? `Бесплатный лимит объявлений в этом месяце исчерпан (6 из 6).\nДля продления объявления требуется ${costPerAd} ₽, а на вашем балансе ${userBalance} ₽.\nПополните баланс в профиле.`
-            : `Бесплатный лимит объявлений в этом месяце исчерпан (6 из 6).\nПродление этого объявления на 30 дней стоит ${costPerAd} ₽.\nСписать ${costPerAd} ₽ с баланса и вернуть объявление в продажу?`;
+            ? `Продление объявления на 30 дней стоит ${costPerAd} ₽, а на вашем балансе ${userBalance} ₽.\nПополните баланс в профиле.`
+            : `Продление этого объявления на 30 дней стоит ${costPerAd} ₽.\nСписать ${costPerAd} ₽ с баланса и вернуть объявление в продажу?`;
 
         if (!confirm(confirmMsg)) {
           return;
@@ -119,16 +118,13 @@ export const MyProductCard = ({
     e.preventDefault();
     e.stopPropagation();
 
-    const remainingFree = userInfo?.adsLimit?.remaining ?? 0;
     const costPerAd = userInfo?.adsLimit?.costPerAd ?? 50;
-    if (remainingFree <= 0) {
-      const userBalance = (userInfo?.balance ?? 0) + (userInfo?.bonusBalance ?? 0);
-      const msg =
-        userBalance < costPerAd
-          ? `Бесплатный лимит объявлений в этом месяце исчерпан.\nДля продления требуется ${costPerAd} ₽, а на вашем балансе ${userBalance} ₽.\nПополните баланс в профиле.`
-          : `Бесплатный лимит объявлений в этом месяце исчерпан.\nПродление на 30 дней стоит ${costPerAd} ₽.\nСписать ${costPerAd} ₽ с баланса и продлить объявление?`;
-      if (!confirm(msg)) return;
-    }
+    const userBalance = (userInfo?.balance ?? 0) + (userInfo?.bonusBalance ?? 0);
+    const msg =
+      userBalance < costPerAd
+        ? `Продление объявления на 30 дней стоит ${costPerAd} ₽, а на вашем балансе ${userBalance} ₽.\nПополните баланс в профиле.`
+        : `Продление объявления на 30 дней стоит ${costPerAd} ₽.\nСписать ${costPerAd} ₽ с баланса и продлить объявление?`;
+    if (!confirm(msg)) return;
 
     setIsExtending(true);
     try {
@@ -327,8 +323,8 @@ export const MyProductCard = ({
             {isExtending || isToggling
               ? "Продлеваем..."
               : canRenewHidden
-                ? "Продлить на 30 дней"
-                : `Продлить на 30 дней (осталось ${product.daysUntilExpiration} дн.)`}
+                ? `Продлить на 30 дней — ${userInfo?.adsLimit?.costPerAd ?? 50} ₽`
+                : `Продлить на 30 дней (${product.daysUntilExpiration} дн.) — ${userInfo?.adsLimit?.costPerAd ?? 50} ₽`}
           </button>
         )}
 
