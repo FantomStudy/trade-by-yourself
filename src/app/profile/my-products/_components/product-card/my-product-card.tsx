@@ -13,7 +13,8 @@ import {
   useToggleProductMutation,
   useUserInfo,
 } from "@/api/hooks";
-import { Typography } from "@/components/ui";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, Typography } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { formatCardAddress, toCurrency } from "@/lib/format";
 import { fixMojibake } from "@/lib/fix-mojibake";
 import { toast } from "sonner";
@@ -46,6 +47,11 @@ export const MyProductCard = ({
   const [isExtending, setIsExtending] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isToggling, setIsToggling] = useState(false);
+  const [renewModalMode, setRenewModalMode] = useState<"extend" | "renewHidden" | null>(null);
+
+  const renewCost = userInfo?.adsLimit?.costPerAd ?? 50;
+  const totalBalance = (userInfo?.balance ?? 0) + (userInfo?.bonusBalance ?? 0);
+  const hasEnoughBalance = totalBalance >= renewCost;
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -74,32 +80,11 @@ export const MyProductCard = ({
     router.push(`/profile/my-products/${product.id}`);
   };
 
-  const handleToggle = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    // Если товар скрыт, действие — вернуть в продажу / продлить
-    if (product.isHide) {
-      const isExpired = Boolean(product.isExpired);
-      const costPerAd = userInfo?.adsLimit?.costPerAd ?? 50;
-
-      // Если срок истёк — продление всегда стоит 50 ₽
-      if (isExpired) {
-        const userBalance = (userInfo?.balance ?? 0) + (userInfo?.bonusBalance ?? 0);
-        const confirmMsg =
-          userBalance < costPerAd
-            ? `Продление объявления на 30 дней стоит ${costPerAd} ₽, а на вашем балансе ${userBalance} ₽.\nПополните баланс в профиле.`
-            : `Продление этого объявления на 30 дней стоит ${costPerAd} ₽.\nСписать ${costPerAd} ₽ с баланса и вернуть объявление в продажу?`;
-
-        if (!confirm(confirmMsg)) {
-          return;
-        }
-      }
-    }
-
+  const executeToggle = async () => {
     setIsToggling(true);
     try {
       const res = await toggleProductMutation.mutateAsync(product.id);
+      setRenewModalMode(null);
       toast.success(
         res?.message ||
           (product.isHide ? "Объявление возвращено в продажу" : "Объявление снято с продажи"),
@@ -114,21 +99,24 @@ export const MyProductCard = ({
     }
   };
 
-  const handleExtend = async (e: React.MouseEvent) => {
+  const handleToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    const costPerAd = userInfo?.adsLimit?.costPerAd ?? 50;
-    const userBalance = (userInfo?.balance ?? 0) + (userInfo?.bonusBalance ?? 0);
-    const msg =
-      userBalance < costPerAd
-        ? `Продление объявления на 30 дней стоит ${costPerAd} ₽, а на вашем балансе ${userBalance} ₽.\nПополните баланс в профиле.`
-        : `Продление объявления на 30 дней стоит ${costPerAd} ₽.\nСписать ${costPerAd} ₽ с баланса и продлить объявление?`;
-    if (!confirm(msg)) return;
+    // Если товар скрыт и срок истёк — открываем модалку подтверждения списания 50 ₽
+    if (product.isHide && Boolean(product.isExpired)) {
+      setRenewModalMode("renewHidden");
+      return;
+    }
 
+    await executeToggle();
+  };
+
+  const executeExtend = async () => {
     setIsExtending(true);
     try {
       const res = await extendProductMutation.mutateAsync(product.id);
+      setRenewModalMode(null);
       toast.success(res?.message || "Объявление продлено на 30 дней");
       router.refresh();
     } catch (error) {
@@ -137,6 +125,12 @@ export const MyProductCard = ({
     } finally {
       setIsExtending(false);
     }
+  };
+
+  const handleExtend = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setRenewModalMode("extend");
   };
 
   const isDenied =
@@ -356,6 +350,74 @@ export const MyProductCard = ({
           </div>
         )}
       </div>
+
+      {/* Модальное окно подтверждения платного продления */}
+      <Dialog open={renewModalMode !== null} onOpenChange={(open) => !open && setRenewModalMode(null)}>
+        <DialogContent className="max-w-md p-6">
+          <DialogHeader>
+            <DialogTitle>Продление объявления на 30 дней</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-gray-700">
+              {renewModalMode === "renewHidden"
+                ? `Вы собираетесь вернуть объявление «${product.name}» в продажу и продлить его размещение на 30 дней.`
+                : `Вы собираетесь продлить размещение объявления «${product.name}» ещё на 30 дней.`}
+            </p>
+            <div className="space-y-2 rounded-lg border border-blue-100 bg-blue-50/70 p-4 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600">Стоимость продления:</span>
+                <span className="font-bold text-gray-900">{renewCost} ₽</span>
+              </div>
+              <div className="flex items-center justify-between text-xs text-gray-500">
+                <span>Доступно на счёте:</span>
+                <span>
+                  {userInfo?.balance ?? 0} ₽ (бонусы: {userInfo?.bonusBalance ?? 0} ₽)
+                </span>
+              </div>
+            </div>
+            {!hasEnoughBalance ? (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                Недостаточно средств на балансе. Пополните счёт в профиле, чтобы продлить объявление.
+              </p>
+            ) : (
+              <p className="text-xs text-gray-500">
+                Средства будут списаны автоматически: сначала с бонусного счёта, затем с основного баланса.
+              </p>
+            )}
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isExtending || isToggling}
+              onClick={() => setRenewModalMode(null)}
+            >
+              Отмена
+            </Button>
+            {hasEnoughBalance ? (
+              <Button
+                type="button"
+                variant="primary"
+                disabled={isExtending || isToggling}
+                onClick={() => (renewModalMode === "renewHidden" ? executeToggle() : executeExtend())}
+              >
+                {isExtending || isToggling ? "Продлеваем..." : `Согласен, списать ${renewCost} ₽`}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  setRenewModalMode(null);
+                  router.push("/profile");
+                }}
+              >
+                Пополнить баланс
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </article>
   );
 };
