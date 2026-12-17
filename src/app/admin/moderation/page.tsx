@@ -367,7 +367,25 @@ const ProductDetailDialog = ({
                     <p className="mb-3 font-semibold text-gray-800">Продавец</p>
                     <div className="space-y-1.5">
                       <InfoRow label="ID" value={String(product.user.id)} />
-                      <InfoRow label="Имя" value={product.user.fullName} />
+                      <div className="flex gap-2">
+                        <span className="min-w-24 flex-shrink-0 font-medium text-gray-500">Имя:</span>
+                        <a
+                          href={`/admin/users/${product.user.id}`}
+                          className="text-blue-600 break-all hover:underline"
+                          title="Карточка пользователя: товары, отзывы, сделки"
+                        >
+                          {product.user.fullName}
+                        </a>
+                        <a
+                          href={`/seller/${product.user.id}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs text-gray-400 hover:text-blue-600"
+                          title="Публичный профиль"
+                        >
+                          ↗
+                        </a>
+                      </div>
                       <InfoRow label="Email" value={product.user.email} />
                       <InfoRow label="Телефон" value={product.user.phoneNumber} />
                       <InfoRow

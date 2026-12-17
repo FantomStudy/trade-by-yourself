@@ -16,4 +16,5 @@ export * from "./useShipDealMutation";
 export * from "./useStartChatMutation";
 export * from "./useToggleProductMutation";
 export * from "./useUpdateProductMutation";
+export * from "./useExtendProductMutation";
 export * from "./useVerifyMobileCodeMutation";

@@ -196,11 +196,27 @@ const ReviewsPage = () => {
                   <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
                     <div>
                       <Typography className="mb-1 text-sm text-gray-500">Автор</Typography>
-                      <Typography className="font-semibold">{review.reviewer?.fullName || "—"}</Typography>
+                      <Typography className="font-semibold">
+                        {review.reviewer?.id ? (
+                          <a href={`/admin/users/${review.reviewer.id}`} className="text-blue-600 hover:underline">
+                            {review.reviewer.fullName || "—"}
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                      </Typography>
                     </div>
                     <div>
                       <Typography className="mb-1 text-sm text-gray-500">Получатель</Typography>
-                      <Typography className="font-semibold">{review.reviewedUser?.fullName || "—"}</Typography>
+                      <Typography className="font-semibold">
+                        {review.reviewedUser?.id ? (
+                          <a href={`/admin/users/${review.reviewedUser.id}`} className="text-blue-600 hover:underline">
+                            {review.reviewedUser.fullName || "—"}
+                          </a>
+                        ) : (
+                          "—"
+                        )}
+                      </Typography>
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <div className="mb-1 flex items-center justify-end gap-2">

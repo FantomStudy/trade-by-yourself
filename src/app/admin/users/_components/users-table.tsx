@@ -186,10 +186,19 @@ export const UsersTable = ({ searchQuery }: UsersTableProps) => {
                 <td className="px-2 py-2 text-xs text-gray-900">{user.id}</td>
                 <td className="max-w-[150px] truncate px-2 py-2 text-xs" title={user.fullName}>
                   <Link
-                    href={`/seller/${user.id}`}
-                    className="text-blue-600 hover:text-blue-800 hover:underline"
+                    href={`/admin/users/${user.id}`}
+                    className="font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                    title="Карточка пользователя: товары, отзывы, сделки"
                   >
                     {user.fullName}
+                  </Link>
+                  <Link
+                    href={`/seller/${user.id}`}
+                    target="_blank"
+                    className="ml-1 text-[10px] text-gray-400 hover:text-blue-600"
+                    title="Публичный профиль (ЛК продавца)"
+                  >
+                    ↗
                   </Link>
                 </td>
                 <td

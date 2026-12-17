@@ -7,7 +7,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { useDeleteProductMutation, useToggleProductMutation, useUserInfo } from "@/api/hooks";
+import {
+  useDeleteProductMutation,
+  useExtendProductMutation,
+  useToggleProductMutation,
+  useUserInfo,
+} from "@/api/hooks";
 import { Typography } from "@/components/ui";
 import { formatCardAddress, toCurrency } from "@/lib/format";
 import { fixMojibake } from "@/lib/fix-mojibake";
@@ -37,6 +42,8 @@ export const MyProductCard = ({
   const { data: userInfo } = useUserInfo(user?.id);
   const deleteProductMutation = useDeleteProductMutation();
   const toggleProductMutation = useToggleProductMutation();
+  const extendProductMutation = useExtendProductMutation();
+  const [isExtending, setIsExtending] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isToggling, setIsToggling] = useState(false);
 
@@ -108,6 +115,34 @@ export const MyProductCard = ({
     }
   };
 
+  const handleExtend = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const remainingFree = userInfo?.adsLimit?.remaining ?? 0;
+    const costPerAd = userInfo?.adsLimit?.costPerAd ?? 50;
+    if (remainingFree <= 0) {
+      const userBalance = (userInfo?.balance ?? 0) + (userInfo?.bonusBalance ?? 0);
+      const msg =
+        userBalance < costPerAd
+          ? `Бесплатный лимит объявлений в этом месяце исчерпан.\nДля продления требуется ${costPerAd} ₽, а на вашем балансе ${userBalance} ₽.\nПополните баланс в профиле.`
+          : `Бесплатный лимит объявлений в этом месяце исчерпан.\nПродление на 30 дней стоит ${costPerAd} ₽.\nСписать ${costPerAd} ₽ с баланса и продлить объявление?`;
+      if (!confirm(msg)) return;
+    }
+
+    setIsExtending(true);
+    try {
+      const res = await extendProductMutation.mutateAsync(product.id);
+      toast.success(res?.message || "Объявление продлено на 30 дней");
+      router.refresh();
+    } catch (error) {
+      console.error("Error extending product:", error);
+      toast.error(fixMojibake(getApiErrorMessage(error, "Не удалось продлить объявление")));
+    } finally {
+      setIsExtending(false);
+    }
+  };
+
   const isDenied =
     product.moderateState === "DENIED" || product.moderateState === "DENIDED";
   const isOnModeration =
@@ -119,6 +154,15 @@ export const MyProductCard = ({
     if (isDenied) return `${styles.card} ${styles.deniedProduct}`;
     return styles.card;
   };
+
+  const canExtend =
+    !product.isHide &&
+    !isOnModeration &&
+    !isDenied &&
+    !product.isExpired &&
+    typeof product.daysUntilExpiration === "number" &&
+    product.daysUntilExpiration <= 7;
+  const canRenewHidden = Boolean(product.isHide && product.isExpired);
 
   const showLifetimeBadge = !isOnModeration && !isDenied;
   const lifetimeLabel =
@@ -207,7 +251,7 @@ export const MyProductCard = ({
               <Link
                 href="/profile/promotion-request"
                 className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow-md transition-all hover:scale-110 hover:bg-white text-amber-600 hover:text-amber-700"
-                title="Продвижение / Продлить"
+                title="Продвижение (поднять в поиске)"
               >
                 <TrendingUp className="h-3.5 w-3.5" />
               </Link>
@@ -272,6 +316,21 @@ export const MyProductCard = ({
         <Typography className={`${styles.price} ${product.isHide ? styles.hiddenText : ""}`}>
           {toCurrency(product.price)}
         </Typography>
+
+        {(canExtend || canRenewHidden) && (
+          <button
+            type="button"
+            disabled={isExtending || isToggling || isDeleting}
+            onClick={canRenewHidden ? handleToggle : handleExtend}
+            className="mt-2 w-full rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+          >
+            {isExtending || isToggling
+              ? "Продлеваем..."
+              : canRenewHidden
+                ? "Продлить на 30 дней"
+                : `Продлить на 30 дней (осталось ${product.daysUntilExpiration} дн.)`}
+          </button>
+        )}
 
         {isDenied && (
           <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 leading-relaxed">

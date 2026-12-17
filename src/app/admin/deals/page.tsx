@@ -6,7 +6,7 @@ import type { Deal, DealCdekQrResponse } from "@/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Eye, FileText, Package, QrCode, RefreshCw, Truck } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { API_BASE_URL } from "@/api/instance";
@@ -234,6 +234,12 @@ function resolveActorRole(userId: number, deal: Deal | null, fallback: string) {
 export default function AdminDealsPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+
+  // Ссылки вида /admin/deals?q=123 из карточки пользователя
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setSearch(q);
+  }, []);
   const [selectedDeal, setSelectedDeal] = useState<Deal | null>(null);
   const [status, setStatus] = useState("CREATED");
   const [isLogsOpen, setIsLogsOpen] = useState(false);
@@ -359,8 +365,7 @@ export default function AdminDealsPage() {
                     </td>
                     <td className="px-2 py-2 text-xs">
                       <Link
-                        href={`/seller/${deal.buyer.id}`}
-                        target="_blank"
+                        href={`/admin/users/${deal.buyer.id}`}
                         className="text-blue-600 hover:underline"
                       >
                         {deal.buyer.fullName}
@@ -369,8 +374,7 @@ export default function AdminDealsPage() {
                     </td>
                     <td className="px-2 py-2 text-xs">
                       <Link
-                        href={`/seller/${deal.seller.id}`}
-                        target="_blank"
+                        href={`/admin/users/${deal.seller.id}`}
                         className="text-blue-600 hover:underline"
                       >
                         {deal.seller.fullName}
@@ -486,8 +490,7 @@ export default function AdminDealsPage() {
                 <div>
                   <div className="text-gray-500">Покупатель</div>
                   <Link
-                    href={`/seller/${selectedDeal.buyer.id}`}
-                    target="_blank"
+                    href={`/admin/users/${selectedDeal.buyer.id}`}
                     className="font-semibold text-blue-600 hover:underline"
                   >
                     {selectedDeal.buyer.fullName}
@@ -497,8 +500,7 @@ export default function AdminDealsPage() {
                 <div>
                   <div className="text-gray-500">Продавец</div>
                   <Link
-                    href={`/seller/${selectedDeal.seller.id}`}
-                    target="_blank"
+                    href={`/admin/users/${selectedDeal.seller.id}`}
                     className="font-semibold text-blue-600 hover:underline"
                   >
                     {selectedDeal.seller.fullName}
