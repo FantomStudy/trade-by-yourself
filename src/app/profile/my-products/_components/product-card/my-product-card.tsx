@@ -49,7 +49,9 @@ export const MyProductCard = ({
   const [isToggling, setIsToggling] = useState(false);
   const [renewModalMode, setRenewModalMode] = useState<"extend" | "renewHidden" | null>(null);
 
+  const remainingFree = userInfo?.adsLimit?.remaining ?? 0;
   const renewCost = userInfo?.adsLimit?.costPerAd ?? 50;
+  const isRenewPaid = remainingFree <= 0;
   const totalBalance = (userInfo?.balance ?? 0) + (userInfo?.bonusBalance ?? 0);
   const hasEnoughBalance = totalBalance >= renewCost;
 
@@ -103,8 +105,8 @@ export const MyProductCard = ({
     e.preventDefault();
     e.stopPropagation();
 
-    // Если товар скрыт и срок истёк — открываем модалку подтверждения списания 50 ₽
-    if (product.isHide && Boolean(product.isExpired)) {
+    // Если товар скрыт, срок истёк и бесплатный лимит исчерпан — открываем модалку подтверждения списания 50 ₽
+    if (product.isHide && Boolean(product.isExpired) && isRenewPaid) {
       setRenewModalMode("renewHidden");
       return;
     }
@@ -127,10 +129,14 @@ export const MyProductCard = ({
     }
   };
 
-  const handleExtend = (e: React.MouseEvent) => {
+  const handleExtend = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setRenewModalMode("extend");
+    if (isRenewPaid) {
+      setRenewModalMode("extend");
+      return;
+    }
+    await executeExtend();
   };
 
   const isDenied =
@@ -317,8 +323,12 @@ export const MyProductCard = ({
             {isExtending || isToggling
               ? "Продлеваем..."
               : canRenewHidden
-                ? `Продлить на 30 дней — ${userInfo?.adsLimit?.costPerAd ?? 50} ₽`
-                : `Продлить на 30 дней (${product.daysUntilExpiration} дн.) — ${userInfo?.adsLimit?.costPerAd ?? 50} ₽`}
+                ? isRenewPaid
+                  ? `Продлить на 30 дней — ${renewCost} ₽`
+                  : "Продлить на 30 дней"
+                : isRenewPaid
+                  ? `Продлить на 30 дней (${product.daysUntilExpiration} дн.) — ${renewCost} ₽`
+                  : `Продлить на 30 дней (осталось ${product.daysUntilExpiration} дн.)`}
           </button>
         )}
 
@@ -359,6 +369,7 @@ export const MyProductCard = ({
           </DialogHeader>
           <div className="space-y-4 py-2">
             <p className="text-sm text-gray-700">
+              Бесплатный лимит объявлений в этом месяце исчерпан ({userInfo?.adsLimit?.total ?? 6} из {userInfo?.adsLimit?.total ?? 6}).{" "}
               {renewModalMode === "renewHidden"
                 ? `Вы собираетесь вернуть объявление «${product.name}» в продажу и продлить его размещение на 30 дней.`
                 : `Вы собираетесь продлить размещение объявления «${product.name}» ещё на 30 дней.`}
